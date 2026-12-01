@@ -1,5 +1,13 @@
 ---
 import DashboardLayout from '@core/ui/DashboardLayout-en.astro';
+import type { CefrLevel } from '@core/utils/vocab-loader';
+
+type GrammarMaterial = {
+  slug: 'verb-forms' | 'nouns' | 'adjectives' | 'adverbs' | 'prepositions' | 'tenses';
+  level: CefrLevel;
+  title: string;
+  description: string;
+};
 
 const grammarMaterials = [
   { slug: 'verb-forms', level: 'A1', title: 'Verb Forms', description: 'Pelajari bentuk dasar kata kerja dan penggunaannya dalam kalimat sederhana.' },
@@ -8,7 +16,7 @@ const grammarMaterials = [
   { slug: 'adverbs', level: 'B2', title: 'Adverbs', description: 'Pelajari bagaimana kata keterangan menjelaskan kata kerja, kata sifat, dan kalimat.' },
   { slug: 'prepositions', level: 'C1', title: 'Prepositions', description: 'Pahami penggunaan preposisi untuk menyatakan hubungan waktu, tempat, dan arah.' },
   { slug: 'tenses', level: 'C2', title: 'Tenses', description: 'Tinjau perbedaan bentuk waktu dan nuansa makna dalam berbagai konteks.' },
-];
+] satisfies GrammarMaterial[];
 ---
 
 <DashboardLayout

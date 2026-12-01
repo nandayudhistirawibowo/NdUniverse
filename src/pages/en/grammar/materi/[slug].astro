@@ -1,24 +1,97 @@
 ---
 import DashboardLayout from '@core/ui/DashboardLayout-en.astro';
+import { getAllVocabByLevel, type CefrLevel } from '@core/utils/vocab-loader';
 
 export const prerender = false;
 
 type GrammarLesson = {
-  level: string;
+  level: CefrLevel;
   title: string;
   description: string;
+  rules?: string[];
+  wordFormType?: 'verbs' | 'plurals' | 'comparison';
+  wordForms?: GrammarWordForm[];
+  examples?: GrammarExample[];
   sections: {
     title: string;
     explanation: string;
-    examples: { sentence: string; meaning: string }[];
+    examples: GrammarExample[];
   }[];
 };
+
+type GrammarWordForm = {
+  v1?: string;
+  v2?: string;
+  v3?: string;
+  ving?: string;
+  singular?: string;
+  plural?: string;
+  positive?: string;
+  comparative?: string;
+  superlative?: string;
+  meaning?: string;
+};
+
+type GrammarExample = { sentence: string; meaning: string };
+
+const wordFormLayouts = {
+  verbs: {
+    title: 'Bentuk Kata Kerja: V1, V2, V3, dan V-ing',
+    columns: [
+      { key: 'v1', label: 'V1 (Base)' },
+      { key: 'v2', label: 'V2 (Past)' },
+      { key: 'v3', label: 'V3 (Past Participle)' },
+      { key: 'ving', label: 'V-ing' },
+      { key: 'meaning', label: 'Arti' },
+    ],
+  },
+  plurals: {
+    title: 'Aturan Bentuk Jamak (Pluralization)',
+    columns: [
+      { key: 'singular', label: 'Singular' },
+      { key: 'plural', label: 'Plural' },
+      { key: 'meaning', label: 'Arti' },
+    ],
+  },
+  comparison: {
+    title: 'Positive, Comparative, dan Superlative',
+    columns: [
+      { key: 'positive', label: 'Positive' },
+      { key: 'comparative', label: 'Comparative' },
+      { key: 'superlative', label: 'Superlative' },
+    ],
+  },
+} satisfies Record<
+  NonNullable<GrammarLesson['wordFormType']>,
+  { title: string; columns: { key: keyof GrammarWordForm; label: string }[] }
+>;
 
 const grammarLessons: Record<string, GrammarLesson> = {
   'verb-forms': {
     level: 'A1',
     title: 'Verb Forms',
     description: 'Bentuk kata kerja berubah untuk menunjukkan siapa yang melakukan tindakan dan bagaimana tindakan itu digunakan dalam kalimat.',
+    wordFormType: 'verbs',
+    rules: [
+      'Gunakan V-ing setelah am/is/are atau was/were untuk membentuk continuous tense: be + V-ing. V-ing juga dapat berfungsi sebagai kata sifat.',
+      'Untuk membentuk V-ing, umumnya tambahkan -ing (work → working); hilangkan -e di akhir (make → making), ubah -ie menjadi -y (lie → lying), atau gandakan konsonan akhir pada pola tertentu (run → running).',
+      'Gunakan V3 setelah have/has/had dalam perfect tense. V3 juga dipakai setelah be dalam kalimat pasif: be + V3.',
+      'V2 menyatakan tindakan lampau yang selesai; bentuknya beraturan dengan -ed atau tidak beraturan dan perlu dipelajari.',
+    ],
+    wordForms: [
+      { v1: 'be', v2: 'was/were', v3: 'been', ving: 'being', meaning: 'ada; menjadi' },
+      { v1: 'go', v2: 'went', v3: 'gone', ving: 'going', meaning: 'pergi' },
+      { v1: 'have', v2: 'had', v3: 'had', ving: 'having', meaning: 'memiliki' },
+      { v1: 'do', v2: 'did', v3: 'done', ving: 'doing', meaning: 'melakukan' },
+      { v1: 'make', v2: 'made', v3: 'made', ving: 'making', meaning: 'membuat' },
+      { v1: 'take', v2: 'took', v3: 'taken', ving: 'taking', meaning: 'mengambil' },
+      { v1: 'see', v2: 'saw', v3: 'seen', ving: 'seeing', meaning: 'melihat' },
+      { v1: 'write', v2: 'wrote', v3: 'written', ving: 'writing', meaning: 'menulis' },
+      { v1: 'run', v2: 'ran', v3: 'run', ving: 'running', meaning: 'berlari' },
+      { v1: 'eat', v2: 'ate', v3: 'eaten', ving: 'eating', meaning: 'makan' },
+      { v1: 'play', v2: 'played', v3: 'played', ving: 'playing', meaning: 'bermain' },
+      { v1: 'work', v2: 'worked', v3: 'worked', ving: 'working', meaning: 'bekerja' },
+    ],
     sections: [
       {
         title: 'V-ing (Present Participle)',
@@ -50,6 +123,26 @@ const grammarLessons: Record<string, GrammarLesson> = {
     level: 'A2',
     title: 'Nouns',
     description: 'Nouns adalah kata benda untuk menyebut orang, tempat, benda, atau gagasan.',
+    wordFormType: 'plurals',
+    rules: [
+      'Sebagian besar kata benda yang dapat dihitung membentuk plural dengan menambahkan -s: cat → cats.',
+      'Tambahkan -es pada akhiran s, sh, ch, x, atau z: bus → buses, box → boxes.',
+      'Untuk konsonan + y, ubah y menjadi -ies: city → cities. Untuk vokal + y, cukup tambahkan -s: toy → toys.',
+      'Bentuk plural tidak beraturan perlu dihafalkan, misalnya child → children dan person → people.',
+      'Uncountable nouns seperti water, rice, dan information tidak memakai a/an atau bentuk plural. Gunakan satuan seperti a glass of water atau a piece of information.',
+    ],
+    wordForms: [
+      { singular: 'cat', plural: 'cats', meaning: 'kucing' },
+      { singular: 'bus', plural: 'buses', meaning: 'bus' },
+      { singular: 'box', plural: 'boxes', meaning: 'kotak' },
+      { singular: 'city', plural: 'cities', meaning: 'kota' },
+      { singular: 'toy', plural: 'toys', meaning: 'mainan' },
+      { singular: 'child', plural: 'children', meaning: 'anak' },
+      { singular: 'person', plural: 'people', meaning: 'orang' },
+      { singular: 'mouse', plural: 'mice', meaning: 'tikus' },
+      { singular: 'leaf', plural: 'leaves', meaning: 'daun' },
+      { singular: 'knife', plural: 'knives', meaning: 'pisau' },
+    ],
     sections: [
       {
         title: 'Singular dan Plural',
@@ -73,6 +166,22 @@ const grammarLessons: Record<string, GrammarLesson> = {
     level: 'B1',
     title: 'Adjectives',
     description: 'Adjectives menerangkan kata benda. Bentuk comparative dan superlative membantu membandingkan sifat.',
+    wordFormType: 'comparison',
+    rules: [
+      'Kata sifat pendek umumnya memakai -er untuk comparative dan -est untuk superlative: fast → faster → fastest.',
+      'Jika kata berakhir dengan -e, tambahkan -r/-st; jika berakhir dengan konsonan + y, ubah y menjadi i; pola konsonan-vokal-konsonan tertentu menggandakan konsonan akhir.',
+      'Kata sifat panjang biasanya memakai more dan most: more careful, the most careful.',
+      'Gunakan than setelah comparative saat menyebut pembanding. Superlative biasanya didahului the.',
+      'Beberapa bentuk tidak beraturan: good → better → best dan bad → worse → worst.',
+    ],
+    wordForms: [
+      { positive: 'fast', comparative: 'faster', superlative: 'fastest' },
+      { positive: 'good', comparative: 'better', superlative: 'best' },
+      { positive: 'tall', comparative: 'taller', superlative: 'tallest' },
+      { positive: 'easy', comparative: 'easier', superlative: 'easiest' },
+      { positive: 'interesting', comparative: 'more interesting', superlative: 'most interesting' },
+      { positive: 'bad', comparative: 'worse', superlative: 'worst' },
+    ],
     sections: [
       {
         title: 'Comparative',
@@ -103,6 +212,21 @@ const grammarLessons: Record<string, GrammarLesson> = {
     level: 'B2',
     title: 'Adverbs',
     description: 'Adverbs menerangkan kata kerja, kata sifat, atau kata keterangan lain. Beberapa adverbs juga memiliki bentuk comparative dan superlative.',
+    wordFormType: 'comparison',
+    rules: [
+      'Adverbs pendek seperti fast dan hard dapat memakai -er dan -est: fast → faster → fastest.',
+      'Adverbs berakhiran -ly umumnya memakai more dan most: more carefully, most carefully.',
+      'Gunakan than untuk membandingkan dua tindakan. Untuk menyatakan tingkat tertinggi, superlative umumnya didahului the.',
+      'Bentuk tidak beraturan yang umum adalah well → better → best.',
+    ],
+    wordForms: [
+      { positive: 'fast', comparative: 'faster', superlative: 'fastest' },
+      { positive: 'well', comparative: 'better', superlative: 'best' },
+      { positive: 'hard', comparative: 'harder', superlative: 'hardest' },
+      { positive: 'early', comparative: 'earlier', superlative: 'earliest' },
+      { positive: 'carefully', comparative: 'more carefully', superlative: 'most carefully' },
+      { positive: 'clearly', comparative: 'more clearly', superlative: 'most clearly' },
+    ],
     sections: [
       {
         title: 'Fungsi Adverbs',
@@ -126,6 +250,20 @@ const grammarLessons: Record<string, GrammarLesson> = {
     level: 'C1',
     title: 'Prepositions',
     description: 'Prepositions menghubungkan kata benda atau kata ganti dengan bagian kalimat lain, misalnya untuk menunjukkan tempat dan waktu.',
+    rules: [
+      'In biasanya menyatakan ruang tertutup atau area luas; on menyatakan permukaan; at menunjuk titik atau lokasi spesifik.',
+      'Untuk waktu, gunakan in dengan bulan, tahun, dan periode; on dengan hari dan tanggal; at dengan jam atau waktu spesifik.',
+      'Preposisi arah seperti to, into, dan onto menunjukkan gerakan menuju atau masuk ke suatu tempat.',
+      'Preposisi sering menjadi bagian pasangan kata yang tetap, misalnya interested in, depend on, dan arrive at/in.',
+      'Pilihan preposisi bergantung pada konteks dan pasangan katanya; terjemahan langsung dari bahasa Indonesia tidak selalu tepat.',
+    ],
+    examples: [
+      { sentence: 'The keys are in the drawer.', meaning: 'Kunci-kunci itu ada di dalam laci.' },
+      { sentence: 'The notebook is on the desk.', meaning: 'Buku catatan itu ada di atas meja.' },
+      { sentence: 'Meet me at the station at noon.', meaning: 'Temui saya di stasiun pada tengah hari.' },
+      { sentence: 'The course begins in September, on the second Monday.', meaning: 'Kursus dimulai pada bulan September, pada hari Senin kedua.' },
+      { sentence: 'She walked into the room and put her bag onto the chair.', meaning: 'Dia berjalan masuk ke ruangan dan meletakkan tasnya di atas kursi.' },
+    ],
     sections: [
       {
         title: 'Prepositions of Place',
@@ -148,6 +286,21 @@ const grammarLessons: Record<string, GrammarLesson> = {
     level: 'C2',
     title: 'Tenses',
     description: 'Tenses menggabungkan waktu dan aspek untuk menunjukkan kapan suatu tindakan berlangsung serta bagaimana tindakan itu dipandang.',
+    rules: [
+      'Present simple menyatakan kebiasaan, fakta umum, dan keadaan; present continuous menekankan tindakan yang sedang berlangsung atau situasi sementara.',
+      'Past simple digunakan untuk kejadian selesai pada waktu lampau yang jelas. Present perfect menghubungkan pengalaman atau hasil lampau dengan masa kini dan biasanya tidak dipakai bersama waktu lampau yang sudah selesai.',
+      'Past continuous memberi latar atau tindakan yang sedang berlangsung saat kejadian lain terjadi; past perfect menunjukkan kejadian yang lebih dahulu daripada kejadian lampau lainnya.',
+      'Will sering menyatakan keputusan spontan atau prediksi. Be going to umum untuk rencana dan prediksi yang didukung bukti.',
+      'Pilih tense berdasarkan waktu acuan dan aspek tindakan, bukan hanya berdasarkan satu kata penanda waktu.',
+    ],
+    examples: [
+      { sentence: 'She teaches at a school every weekday.', meaning: 'Dia mengajar di sekolah setiap hari kerja.' },
+      { sentence: 'She is teaching an online class this week.', meaning: 'Minggu ini dia sedang mengajar kelas daring.' },
+      { sentence: 'I visited Japan in 2022.', meaning: 'Saya mengunjungi Jepang pada tahun 2022.' },
+      { sentence: 'I have visited Japan twice.', meaning: 'Saya sudah mengunjungi Jepang dua kali.' },
+      { sentence: 'When I arrived, they had already started the meeting.', meaning: 'Saat saya tiba, mereka sudah memulai rapat.' },
+      { sentence: 'Look at those clouds; it is going to rain.', meaning: 'Lihat awan itu; hujan akan turun.' },
+    ],
     sections: [
       {
         title: 'Present Simple dan Present Continuous',
@@ -178,6 +331,8 @@ const grammarLessons: Record<string, GrammarLesson> = {
 const slug = Astro.params.slug ?? '';
 const lesson = grammarLessons[slug];
 if (!lesson) return new Response('Materi tata bahasa tidak ditemukan.', { status: 404 });
+const vocab = await getAllVocabByLevel(lesson.level);
+const wordFormLayout = lesson.wordFormType ? wordFormLayouts[lesson.wordFormType] : undefined;
 ---
 
 <DashboardLayout
@@ -195,6 +350,53 @@ if (!lesson) return new Response('Materi tata bahasa tidak ditemukan.', { status
       <p class="lead">{lesson.description}</p>
     </header>
 
+    {lesson.rules && (
+      <section class="lesson-section rules-section">
+        <h2>Aturan Penggunaan</h2>
+        <ul class="rules-list">
+          {lesson.rules.map((rule) => <li>{rule}</li>)}
+        </ul>
+      </section>
+    )}
+
+    {wordFormLayout && lesson.wordForms && (
+      <section class="lesson-section word-forms-section">
+        <h2>{wordFormLayout.title}</h2>
+        <div class={`word-form-table-wrap ${lesson.wordFormType ?? ''}`} role="region" aria-label={wordFormLayout.title} tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                {wordFormLayout.columns.map((column) => <th scope="col">{column.label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {lesson.wordForms.map((wordForm) => (
+                <tr>
+                  {wordFormLayout.columns.map((column) => (
+                    <td lang={column.key === 'meaning' ? 'id' : 'en'}>{wordForm[column.key]}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    {lesson.examples && (
+      <section class="lesson-section structured-examples-section">
+        <h2>Contoh Kalimat</h2>
+        <div class="examples">
+          {lesson.examples.map((example) => (
+            <article class="example-card">
+              <p class="example-sentence" lang="en">{example.sentence}</p>
+              <p class="example-meaning">{example.meaning}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
     {lesson.sections.map((section) => (
       <section class="lesson-section">
         <h2>{section.title}</h2>
@@ -209,6 +411,37 @@ if (!lesson) return new Response('Materi tata bahasa tidak ditemukan.', { status
         </div>
       </section>
     ))}
+
+    <section class="vocabulary-section" aria-labelledby="vocabulary-heading">
+      <header>
+        <h2 id="vocabulary-heading">Kosakata Level {lesson.level}</h2>
+        <p>{vocab.length} kosakata dari seluruh materi level {lesson.level}.</p>
+      </header>
+      {vocab.length > 0 ? (
+        <div class="vocabulary-table-wrap" role="region" aria-label={`Tabel kosakata level ${lesson.level}`} tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Kata</th>
+                <th scope="col">Arti</th>
+                <th scope="col">Contoh Kalimat</th>
+              </tr>
+            </thead>
+            <tbody>
+              {vocab.map(({ word, translation, context }) => (
+                <tr>
+                  <td lang="en">{word}</td>
+                  <td>{translation}</td>
+                  <td lang="en">{context}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p class="empty-state">Belum ada kosakata untuk level {lesson.level}.</p>
+      )}
+    </section>
   </main>
 </DashboardLayout>
 
@@ -276,6 +509,61 @@ if (!lesson) return new Response('Materi tata bahasa tidak ditemukan.', { status
     background: var(--card-bg);
   }
 
+  .rules-list {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0;
+    padding-left: 1.35rem;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  .rules-list li::marker {
+    color: var(--accent-gold);
+  }
+
+  .word-form-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .word-form-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .word-form-table-wrap.verbs table {
+    min-width: 700px;
+  }
+
+  .word-form-table-wrap.comparison table {
+    min-width: 460px;
+  }
+
+  .word-form-table-wrap th,
+  .word-form-table-wrap td {
+    padding: 0.75rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.55;
+    vertical-align: top;
+  }
+
+  .word-form-table-wrap th {
+    color: var(--accent-gold);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .word-form-table-wrap tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .word-form-table-wrap td:first-child {
+    font-weight: 700;
+  }
+
   .examples {
     display: grid;
     gap: 0.75rem;
@@ -301,5 +589,63 @@ if (!lesson) return new Response('Materi tata bahasa tidak ditemukan.', { status
   .example-meaning {
     margin-top: 0.25rem !important;
     color: var(--muted);
+  }
+
+  .vocabulary-section {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .vocabulary-section header {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .vocabulary-section header p,
+  .empty-state {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .vocabulary-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card-bg);
+  }
+
+  .vocabulary-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .vocabulary-table-wrap th,
+  .vocabulary-table-wrap td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.6;
+    vertical-align: top;
+  }
+
+  .vocabulary-table-wrap th {
+    color: var(--accent-gold);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .vocabulary-table-wrap tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .vocabulary-table-wrap td:first-child {
+    font-weight: 700;
+  }
+
+  @media (max-width: 600px) {
+    .vocabulary-table-wrap th,
+    .vocabulary-table-wrap td {
+      padding: 0.7rem;
+    }
   }
 </style>
