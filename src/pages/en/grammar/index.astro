@@ -165,8 +165,11 @@ const quantityExamples = [
     <a class="back-link" href="/en/dashboard">← Kembali ke Dashboard</a>
 
     <header class="page-heading">
-      <p class="eyebrow">Panduan Pemula · Tata Bahasa Inggris</p>
-      <h1>Tata Bahasa Inggris</h1>
+      <div class="page-heading-title">
+        <p class="eyebrow">Panduan Pemula · Tata Bahasa Inggris</p>
+        <h1>Tata Bahasa Inggris</h1>
+      </div>
+      <a class="grammar-level-link" href="/en/grammar/materi">Grammar A1-C2</a>
       <p class="intro-copy">
         Mulailah dengan pola yang paling sering digunakan. Membandingkan bahasa Inggris dan bahasa Indonesia membantu mengenali hal-hal yang perlu diperhatikan saat menyusun kalimat bahasa Inggris.
       </p>
@@ -636,7 +639,34 @@ const quantityExamples = [
   }
 
   .page-heading {
-    max-width: 800px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .page-heading-title {
+    flex: 1 1 auto;
+  }
+
+  .grammar-level-link {
+    flex: 0 0 auto;
+    border-radius: 8px;
+    padding: clamp(0.65rem, 2vw, 0.9rem) clamp(1rem, 3vw, 1.4rem);
+    background: var(--accent-gold);
+    color: #071019;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .grammar-level-link:focus-visible {
+    outline: 3px solid var(--grammar-ink);
+    outline-offset: 3px;
+  }
+
+  .intro-copy {
+    flex: 1 0 100%;
   }
 
   .eyebrow,

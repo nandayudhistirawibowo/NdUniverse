@@ -1,0 +1,188 @@
+---
+import DashboardLayout from '@core/ui/DashboardLayout-en.astro';
+
+const grammarMaterials = [
+  { slug: 'verb-forms', level: 'A1', title: 'Verb Forms', description: 'Pelajari bentuk dasar kata kerja dan penggunaannya dalam kalimat sederhana.' },
+  { slug: 'nouns', level: 'A2', title: 'Nouns', description: 'Kenali kata benda tunggal dan jamak serta cara menggunakannya.' },
+  { slug: 'adjectives', level: 'B1', title: 'Adjectives', description: 'Gunakan kata sifat untuk memberi informasi dan membandingkan benda.' },
+  { slug: 'adverbs', level: 'B2', title: 'Adverbs', description: 'Pelajari bagaimana kata keterangan menjelaskan kata kerja, kata sifat, dan kalimat.' },
+  { slug: 'prepositions', level: 'C1', title: 'Prepositions', description: 'Pahami penggunaan preposisi untuk menyatakan hubungan waktu, tempat, dan arah.' },
+  { slug: 'tenses', level: 'C2', title: 'Tenses', description: 'Tinjau perbedaan bentuk waktu dan nuansa makna dalam berbagai konteks.' },
+];
+---
+
+<DashboardLayout
+  title="Katalog Tata Bahasa Inggris | NdUniverse"
+  description="Jelajahi materi tata bahasa Inggris berdasarkan level CEFR A1 hingga C2."
+  active="catalog"
+  user={Astro.locals.user}
+  profile={Astro.locals.profile}
+>
+  <main class="grammar-catalog">
+    <a class="back-link" href="/en/grammar">← Kembali ke Tata Bahasa</a>
+
+    <header>
+      <p class="eyebrow">Grammar · A1-C2</p>
+      <h1>Katalog Tata Bahasa Inggris</h1>
+      <p class="lead">Pilih level CEFR untuk menemukan materi tata bahasa yang sesuai dengan kebutuhan belajarmu.</p>
+    </header>
+
+    <div class="catalog-controls">
+      <label for="grammar-level-filter">Pilih level</label>
+      <select id="grammar-level-filter" data-level-filter>
+        <option value="ALL">Semua Level</option>
+        {['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map((level) => <option value={level}>{level}</option>)}
+      </select>
+    </div>
+
+    <section class="material-grid" aria-label="Materi tata bahasa Inggris">
+      {grammarMaterials.map(({ slug, level, title, description }) => (
+        <a class="material-card" data-level={level} href={`/en/grammar/materi/${slug}`}>
+          <span class="level-badge">{level}</span>
+          <h2>{title}</h2>
+          <p>{description}</p>
+          <strong>Pelajari materi →</strong>
+        </a>
+      ))}
+    </section>
+  </main>
+</DashboardLayout>
+
+<script>
+  const applyGrammarLevelFilter = () => {
+    const filter = document.querySelector<HTMLSelectElement>('[data-level-filter]');
+    const selected = (filter?.value ?? 'ALL').trim().toUpperCase();
+
+    document.querySelectorAll<HTMLElement>('.material-card[data-level]').forEach((card) => {
+      const cardLevel = (card.dataset.level ?? '').trim().toUpperCase();
+      card.hidden = selected !== 'ALL' && cardLevel !== selected;
+    });
+  };
+
+  document.addEventListener('change', (event) => {
+    if (event.target instanceof HTMLSelectElement && event.target.matches('[data-level-filter]')) {
+      applyGrammarLevelFilter();
+    }
+  });
+  document.addEventListener('astro:page-load', applyGrammarLevelFilter);
+  applyGrammarLevelFilter();
+</script>
+
+<style>
+  .grammar-catalog {
+    display: grid;
+    gap: 1.5rem;
+    width: min(1120px, 100%);
+    margin: 0 auto;
+    padding: 1rem 0 3rem;
+  }
+
+  .back-link {
+    width: fit-content;
+    color: var(--text-main);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.6rem;
+    color: var(--accent-gold);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .lead {
+    max-width: 700px;
+    margin: 1rem 0 0;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  .catalog-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .catalog-controls label {
+    font-weight: 800;
+  }
+
+  .catalog-controls select {
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text-main);
+  }
+
+  .material-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1rem;
+  }
+
+  .material-card {
+    display: grid;
+    align-content: start;
+    gap: 0.65rem;
+    padding: 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    text-decoration: none;
+  }
+
+  .material-card:focus-visible {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 3px;
+  }
+
+  .material-card[hidden] {
+    display: none;
+  }
+
+  .level-badge {
+    width: fit-content;
+    padding: 0.3rem 0.55rem;
+    border-radius: 999px;
+    background: var(--accent-gold);
+    color: var(--bg-dark);
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .material-card h2,
+  .material-card p {
+    margin: 0;
+  }
+
+  .material-card p {
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .material-card strong {
+    color: var(--accent-gold);
+  }
+
+  @media (max-width: 600px) {
+    .catalog-controls {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .catalog-controls select {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,305 @@
+---
+import DashboardLayout from '@core/ui/DashboardLayout-en.astro';
+
+export const prerender = false;
+
+type GrammarLesson = {
+  level: string;
+  title: string;
+  description: string;
+  sections: {
+    title: string;
+    explanation: string;
+    examples: { sentence: string; meaning: string }[];
+  }[];
+};
+
+const grammarLessons: Record<string, GrammarLesson> = {
+  'verb-forms': {
+    level: 'A1',
+    title: 'Verb Forms',
+    description: 'Bentuk kata kerja berubah untuk menunjukkan siapa yang melakukan tindakan dan bagaimana tindakan itu digunakan dalam kalimat.',
+    sections: [
+      {
+        title: 'V-ing (Present Participle)',
+        explanation: 'Bentuk V-ing dibuat dengan menambahkan -ing pada kata kerja. Bentuk ini digunakan bersama be untuk membentuk continuous tense, dan dapat menerangkan kata benda.',
+        examples: [
+          { sentence: 'She is reading a book.', meaning: 'Dia sedang membaca sebuah buku.' },
+          { sentence: 'The smiling child waved at us.', meaning: 'Anak yang tersenyum itu melambaikan tangan kepada kami.' },
+        ],
+      },
+      {
+        title: 'V1 + -s/-es (3rd Person Singular)',
+        explanation: 'Dalam simple present, tambahkan -s atau -es pada kata kerja jika subjeknya he, she, it, atau satu orang/benda. Umumnya kata kerja berakhiran -s, -sh, -ch, -x, atau -o mendapat -es.',
+        examples: [
+          { sentence: 'Maya works from home.', meaning: 'Maya bekerja dari rumah.' },
+          { sentence: 'He watches the news every evening.', meaning: 'Dia menonton berita setiap malam.' },
+        ],
+      },
+      {
+        title: 'To-Infinitive',
+        explanation: 'To-infinitive terdiri dari to + bentuk dasar kata kerja (V1). Bentuk ini sering digunakan setelah kata kerja seperti want, need, dan plan untuk menyatakan tujuan atau tindakan yang diinginkan.',
+        examples: [
+          { sentence: 'I want to learn English.', meaning: 'Saya ingin belajar bahasa Inggris.' },
+          { sentence: 'They plan to visit Bali.', meaning: 'Mereka berencana mengunjungi Bali.' },
+        ],
+      },
+    ],
+  },
+  nouns: {
+    level: 'A2',
+    title: 'Nouns',
+    description: 'Nouns adalah kata benda untuk menyebut orang, tempat, benda, atau gagasan.',
+    sections: [
+      {
+        title: 'Singular dan Plural',
+        explanation: 'Kata benda singular menyebut satu benda. Banyak kata benda menjadi plural dengan tambahan -s atau -es, tetapi beberapa kata memiliki bentuk tidak beraturan.',
+        examples: [
+          { sentence: 'One cat is sleeping. Two cats are playing.', meaning: 'Satu kucing sedang tidur. Dua kucing sedang bermain.' },
+          { sentence: 'One child is here. Three children are outside.', meaning: 'Satu anak ada di sini. Tiga anak ada di luar.' },
+        ],
+      },
+      {
+        title: 'Uncountable Nouns',
+        explanation: 'Uncountable nouns biasanya tidak dihitung satu per satu dan tidak menggunakan bentuk plural. Untuk menyebut jumlahnya, gunakan satuan seperti a glass of atau a piece of.',
+        examples: [
+          { sentence: 'We need some water.', meaning: 'Kami membutuhkan air.' },
+          { sentence: 'Could I have a glass of milk?', meaning: 'Bolehkah saya minta segelas susu?' },
+        ],
+      },
+    ],
+  },
+  adjectives: {
+    level: 'B1',
+    title: 'Adjectives',
+    description: 'Adjectives menerangkan kata benda. Bentuk comparative dan superlative membantu membandingkan sifat.',
+    sections: [
+      {
+        title: 'Comparative',
+        explanation: 'Gunakan comparative untuk membandingkan dua orang atau benda. Kata sifat pendek biasanya mendapat -er; kata sifat lebih panjang umumnya menggunakan more.',
+        examples: [
+          { sentence: 'A cheetah is faster than a horse.', meaning: 'Cheetah lebih cepat daripada kuda.' },
+          { sentence: 'This exercise is more difficult than the last one.', meaning: 'Latihan ini lebih sulit daripada latihan sebelumnya.' },
+        ],
+      },
+      {
+        title: 'Superlative',
+        explanation: 'Gunakan superlative untuk menyatakan tingkat sifat paling tinggi dalam suatu kelompok. Kata sifat pendek biasanya mendapat -est, sedangkan kata sifat lebih panjang menggunakan most.',
+        examples: [
+          { sentence: 'The cheetah is the fastest land animal.', meaning: 'Cheetah adalah hewan darat tercepat.' },
+          { sentence: 'It is the most interesting chapter in the book.', meaning: 'Ini adalah bab paling menarik dalam buku tersebut.' },
+        ],
+      },
+      {
+        title: 'Bentuk Tidak Beraturan',
+        explanation: 'Beberapa kata sifat memiliki bentuk perbandingan khusus yang tidak mengikuti pola -er/-est atau more/most.',
+        examples: [
+          { sentence: 'This route is better than the old one; it is the best option.', meaning: 'Rute ini lebih baik daripada yang lama; ini pilihan terbaik.' },
+        ],
+      },
+    ],
+  },
+  adverbs: {
+    level: 'B2',
+    title: 'Adverbs',
+    description: 'Adverbs menerangkan kata kerja, kata sifat, atau kata keterangan lain. Beberapa adverbs juga memiliki bentuk comparative dan superlative.',
+    sections: [
+      {
+        title: 'Fungsi Adverbs',
+        explanation: 'Adverbs sering menjelaskan bagaimana, kapan, atau seberapa sering suatu tindakan terjadi. Banyak adverbs dibentuk dengan menambahkan -ly pada kata sifat.',
+        examples: [
+          { sentence: 'She speaks clearly.', meaning: 'Dia berbicara dengan jelas.' },
+          { sentence: 'We often study together.', meaning: 'Kami sering belajar bersama.' },
+        ],
+      },
+      {
+        title: 'Comparative dan Superlative',
+        explanation: 'Adverbs pendek seperti fast dapat memakai -er dan -est. Adverbs berakhiran -ly umumnya menggunakan more dan most.',
+        examples: [
+          { sentence: 'Lina runs fast, but Bima runs faster. Rafi runs the fastest.', meaning: 'Lina berlari cepat, tetapi Bima berlari lebih cepat. Rafi berlari paling cepat.' },
+          { sentence: 'She explained the topic more clearly than I did.', meaning: 'Dia menjelaskan topik itu dengan lebih jelas daripada saya.' },
+        ],
+      },
+    ],
+  },
+  prepositions: {
+    level: 'C1',
+    title: 'Prepositions',
+    description: 'Prepositions menghubungkan kata benda atau kata ganti dengan bagian kalimat lain, misalnya untuk menunjukkan tempat dan waktu.',
+    sections: [
+      {
+        title: 'Prepositions of Place',
+        explanation: 'Preposisi tempat menjelaskan posisi atau lokasi. In sering berarti di dalam, on menunjukkan permukaan, dan at menunjuk lokasi tertentu.',
+        examples: [
+          { sentence: 'The keys are in the drawer.', meaning: 'Kunci-kunci itu ada di dalam laci.' },
+          { sentence: 'The notebook is on the desk.', meaning: 'Buku catatan itu ada di atas meja.' },
+        ],
+      },
+      {
+        title: 'Prepositions of Time',
+        explanation: 'In lazim digunakan untuk bulan atau tahun, on untuk hari dan tanggal, sedangkan at untuk waktu yang spesifik.',
+        examples: [
+          { sentence: 'The course starts in July, on Monday, at 9 a.m.', meaning: 'Kursus dimulai pada bulan Juli, hari Senin, pukul 9 pagi.' },
+        ],
+      },
+    ],
+  },
+  tenses: {
+    level: 'C2',
+    title: 'Tenses',
+    description: 'Tenses menggabungkan waktu dan aspek untuk menunjukkan kapan suatu tindakan berlangsung serta bagaimana tindakan itu dipandang.',
+    sections: [
+      {
+        title: 'Present Simple dan Present Continuous',
+        explanation: 'Present simple digunakan untuk kebiasaan atau fakta umum. Present continuous menggambarkan tindakan yang sedang berlangsung atau situasi sementara.',
+        examples: [
+          { sentence: 'She teaches at a school. She is teaching an online class this week.', meaning: 'Dia mengajar di sebuah sekolah. Minggu ini dia sedang mengajar kelas daring.' },
+        ],
+      },
+      {
+        title: 'Past Simple dan Present Perfect',
+        explanation: 'Past simple menyatakan kejadian yang selesai pada waktu lampau yang jelas. Present perfect menghubungkan pengalaman atau hasil masa lalu dengan keadaan sekarang.',
+        examples: [
+          { sentence: 'I visited Japan in 2022.', meaning: 'Saya mengunjungi Jepang pada tahun 2022.' },
+          { sentence: 'I have visited Japan twice.', meaning: 'Saya sudah mengunjungi Jepang dua kali.' },
+        ],
+      },
+      {
+        title: 'Future Forms',
+        explanation: 'Will sering digunakan untuk keputusan spontan atau prediksi. Be going to umum digunakan untuk rencana dan prediksi berdasarkan bukti saat ini.',
+        examples: [
+          { sentence: 'I will answer the phone. We are going to start a new course next month.', meaning: 'Saya akan mengangkat telepon. Kami akan memulai kursus baru bulan depan.' },
+        ],
+      },
+    ],
+  },
+};
+
+const slug = Astro.params.slug ?? '';
+const lesson = grammarLessons[slug];
+if (!lesson) return new Response('Materi tata bahasa tidak ditemukan.', { status: 404 });
+---
+
+<DashboardLayout
+  title={`${lesson.title} | Katalog Tata Bahasa Inggris | NdUniverse`}
+  description={lesson.description}
+  active="catalog"
+  user={Astro.locals.user}
+  profile={Astro.locals.profile}
+>
+  <main class="grammar-lesson">
+    <a class="back-link" href="/en/grammar/materi">← Kembali ke Katalog</a>
+    <header class="lesson-header">
+      <p class="eyebrow">Grammar · Level {lesson.level}</p>
+      <h1>{lesson.title}</h1>
+      <p class="lead">{lesson.description}</p>
+    </header>
+
+    {lesson.sections.map((section) => (
+      <section class="lesson-section">
+        <h2>{section.title}</h2>
+        <p>{section.explanation}</p>
+        <div class="examples">
+          {section.examples.map((example) => (
+            <article class="example-card">
+              <p class="example-sentence" lang="en">{example.sentence}</p>
+              <p class="example-meaning">{example.meaning}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </main>
+</DashboardLayout>
+
+<style>
+  .grammar-lesson {
+    display: grid;
+    gap: 1.5rem;
+    width: min(800px, 100%);
+    margin: 0 auto;
+    padding: 1rem 0 3rem;
+  }
+
+  .back-link {
+    width: fit-content;
+    color: var(--text-main);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .back-link:focus-visible {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 3px;
+  }
+
+  .lesson-header,
+  .lesson-section {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--accent-gold);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1.15;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.25rem, 3vw, 1.65rem);
+    line-height: 1.3;
+  }
+
+  .lead,
+  .lesson-section > p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.75;
+  }
+
+  .lesson-section {
+    gap: 0.9rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card-bg);
+  }
+
+  .examples {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .example-card {
+    padding: 0.9rem 1rem;
+    border-left: 3px solid var(--accent-gold);
+    border-radius: 0 6px 6px 0;
+    background: rgba(229, 169, 59, 0.07);
+  }
+
+  .example-card p {
+    margin: 0;
+    line-height: 1.65;
+  }
+
+  .example-sentence {
+    color: var(--text-main);
+    font-weight: 700;
+  }
+
+  .example-meaning {
+    margin-top: 0.25rem !important;
+    color: var(--muted);
+  }
+</style>
