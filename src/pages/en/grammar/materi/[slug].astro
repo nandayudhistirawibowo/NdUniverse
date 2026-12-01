@@ -4,340 +4,445 @@ import { getAllVocabByLevel, type CefrLevel } from '@core/utils/vocab-loader';
 
 export const prerender = false;
 
-type GrammarLesson = {
-  level: CefrLevel;
-  title: string;
-  description: string;
-  rules?: string[];
-  wordFormType?: 'verbs' | 'plurals' | 'comparison';
-  wordForms?: GrammarWordForm[];
-  examples?: GrammarExample[];
-  sections: {
-    title: string;
-    explanation: string;
-    examples: GrammarExample[];
-  }[];
-};
-
-type GrammarWordForm = {
-  v1?: string;
-  v2?: string;
-  v3?: string;
-  ving?: string;
-  singular?: string;
-  plural?: string;
-  positive?: string;
-  comparative?: string;
-  superlative?: string;
-  meaning?: string;
-};
-
 type GrammarExample = { sentence: string; meaning: string };
+type GrammarFormTable = { headers: string[]; rows: string[][] };
+type GrammarTopic = {
+  title: string;
+  rules: string[];
+  forms?: GrammarFormTable;
+  examples: GrammarExample[];
+};
+type GrammarLevelSlug = Lowercase<CefrLevel>;
 
-const wordFormLayouts = {
-  verbs: {
-    title: 'Bentuk Kata Kerja: V1, V2, V3, dan V-ing',
-    columns: [
-      { key: 'v1', label: 'V1 (Base)' },
-      { key: 'v2', label: 'V2 (Past)' },
-      { key: 'v3', label: 'V3 (Past Participle)' },
-      { key: 'ving', label: 'V-ing' },
-      { key: 'meaning', label: 'Arti' },
-    ],
-  },
-  plurals: {
-    title: 'Aturan Bentuk Jamak (Pluralization)',
-    columns: [
-      { key: 'singular', label: 'Singular' },
-      { key: 'plural', label: 'Plural' },
-      { key: 'meaning', label: 'Arti' },
-    ],
-  },
-  comparison: {
-    title: 'Positive, Comparative, dan Superlative',
-    columns: [
-      { key: 'positive', label: 'Positive' },
-      { key: 'comparative', label: 'Comparative' },
-      { key: 'superlative', label: 'Superlative' },
-    ],
-  },
-} satisfies Record<
-  NonNullable<GrammarLesson['wordFormType']>,
-  { title: string; columns: { key: keyof GrammarWordForm; label: string }[] }
->;
-
-const grammarLessons: Record<string, GrammarLesson> = {
-  'verb-forms': {
-    level: 'A1',
-    title: 'Verb Forms',
-    description: 'Bentuk kata kerja berubah untuk menunjukkan siapa yang melakukan tindakan dan bagaimana tindakan itu digunakan dalam kalimat.',
-    wordFormType: 'verbs',
-    rules: [
-      'Gunakan V-ing setelah am/is/are atau was/were untuk membentuk continuous tense: be + V-ing. V-ing juga dapat berfungsi sebagai kata sifat.',
-      'Untuk membentuk V-ing, umumnya tambahkan -ing (work → working); hilangkan -e di akhir (make → making), ubah -ie menjadi -y (lie → lying), atau gandakan konsonan akhir pada pola tertentu (run → running).',
-      'Gunakan V3 setelah have/has/had dalam perfect tense. V3 juga dipakai setelah be dalam kalimat pasif: be + V3.',
-      'V2 menyatakan tindakan lampau yang selesai; bentuknya beraturan dengan -ed atau tidak beraturan dan perlu dipelajari.',
-    ],
-    wordForms: [
-      { v1: 'be', v2: 'was/were', v3: 'been', ving: 'being', meaning: 'ada; menjadi' },
-      { v1: 'go', v2: 'went', v3: 'gone', ving: 'going', meaning: 'pergi' },
-      { v1: 'have', v2: 'had', v3: 'had', ving: 'having', meaning: 'memiliki' },
-      { v1: 'do', v2: 'did', v3: 'done', ving: 'doing', meaning: 'melakukan' },
-      { v1: 'make', v2: 'made', v3: 'made', ving: 'making', meaning: 'membuat' },
-      { v1: 'take', v2: 'took', v3: 'taken', ving: 'taking', meaning: 'mengambil' },
-      { v1: 'see', v2: 'saw', v3: 'seen', ving: 'seeing', meaning: 'melihat' },
-      { v1: 'write', v2: 'wrote', v3: 'written', ving: 'writing', meaning: 'menulis' },
-      { v1: 'run', v2: 'ran', v3: 'run', ving: 'running', meaning: 'berlari' },
-      { v1: 'eat', v2: 'ate', v3: 'eaten', ving: 'eating', meaning: 'makan' },
-      { v1: 'play', v2: 'played', v3: 'played', ving: 'playing', meaning: 'bermain' },
-      { v1: 'work', v2: 'worked', v3: 'worked', ving: 'working', meaning: 'bekerja' },
-    ],
-    sections: [
-      {
-        title: 'V-ing (Present Participle)',
-        explanation: 'Bentuk V-ing dibuat dengan menambahkan -ing pada kata kerja. Bentuk ini digunakan bersama be untuk membentuk continuous tense, dan dapat menerangkan kata benda.',
-        examples: [
-          { sentence: 'She is reading a book.', meaning: 'Dia sedang membaca sebuah buku.' },
-          { sentence: 'The smiling child waved at us.', meaning: 'Anak yang tersenyum itu melambaikan tangan kepada kami.' },
+const grammarContentByLevel: Record<GrammarLevelSlug, GrammarTopic[]> = {
+  a1: [
+    {
+      title: 'Verb Forms (V1, V2, V3, V-ing)',
+      rules: [
+        'V1 adalah bentuk dasar kata kerja. Tambahkan -s atau -es pada simple present untuk subjek he, she, atau it.',
+        'V2 digunakan untuk kejadian lampau yang sudah selesai. Kata kerja beraturan biasanya mendapat akhiran -ed, sedangkan kata kerja tidak beraturan memiliki bentuk khusus.',
+        'Gunakan V-ing setelah am, is, atau are untuk menyatakan tindakan yang sedang berlangsung. V3 digunakan dalam perfect tense dan kalimat pasif.',
+      ],
+      forms: {
+        headers: ['V1', 'V2', 'V3', 'V-ing', 'Arti'],
+        rows: [
+          ['be', 'was/were', 'been', 'being', 'ada; menjadi'],
+          ['go', 'went', 'gone', 'going', 'pergi'],
+          ['eat', 'ate', 'eaten', 'eating', 'makan'],
+          ['play', 'played', 'played', 'playing', 'bermain'],
+          ['make', 'made', 'made', 'making', 'membuat'],
         ],
       },
-      {
-        title: 'V1 + -s/-es (3rd Person Singular)',
-        explanation: 'Dalam simple present, tambahkan -s atau -es pada kata kerja jika subjeknya he, she, it, atau satu orang/benda. Umumnya kata kerja berakhiran -s, -sh, -ch, -x, atau -o mendapat -es.',
-        examples: [
-          { sentence: 'Maya works from home.', meaning: 'Maya bekerja dari rumah.' },
-          { sentence: 'He watches the news every evening.', meaning: 'Dia menonton berita setiap malam.' },
+      examples: [
+        { sentence: 'She plays tennis every Saturday.', meaning: 'Dia bermain tenis setiap hari Sabtu.' },
+        { sentence: 'They are eating lunch now.', meaning: 'Mereka sedang makan siang sekarang.' },
+        { sentence: 'We went to the park yesterday.', meaning: 'Kami pergi ke taman kemarin.' },
+      ],
+    },
+    {
+      title: 'Nouns & Pluralization',
+      rules: [
+        'Noun adalah kata untuk menyebut orang, tempat, benda, atau gagasan. Gunakan a atau an untuk satu benda yang dapat dihitung dan belum spesifik.',
+        'Sebagian besar kata benda jamak dibentuk dengan menambahkan -s. Tambahkan -es pada akhiran seperti -s, -sh, -ch, -x, dan -z.',
+        'Beberapa kata benda memiliki bentuk jamak tidak beraturan. Kata benda yang tidak dapat dihitung seperti water umumnya tidak dibuat jamak.',
+      ],
+      forms: {
+        headers: ['Singular', 'Plural', 'Arti'],
+        rows: [
+          ['book', 'books', 'buku'],
+          ['box', 'boxes', 'kotak'],
+          ['city', 'cities', 'kota'],
+          ['child', 'children', 'anak'],
         ],
       },
-      {
-        title: 'To-Infinitive',
-        explanation: 'To-infinitive terdiri dari to + bentuk dasar kata kerja (V1). Bentuk ini sering digunakan setelah kata kerja seperti want, need, dan plan untuk menyatakan tujuan atau tindakan yang diinginkan.',
-        examples: [
-          { sentence: 'I want to learn English.', meaning: 'Saya ingin belajar bahasa Inggris.' },
-          { sentence: 'They plan to visit Bali.', meaning: 'Mereka berencana mengunjungi Bali.' },
+      examples: [
+        { sentence: 'I have a book and two pens.', meaning: 'Saya punya sebuah buku dan dua pena.' },
+        { sentence: 'The children are in the classroom.', meaning: 'Anak-anak itu berada di ruang kelas.' },
+      ],
+    },
+    {
+      title: 'Basic Tenses (Present & Past)',
+      rules: [
+        'Simple present digunakan untuk kebiasaan dan fakta. Bentuk negatif dan pertanyaan memakai do atau does.',
+        'Simple past digunakan untuk kejadian yang selesai di masa lampau. Bentuk negatif dan pertanyaan memakai did diikuti V1.',
+        'Present continuous memakai am/is/are + V-ing untuk tindakan yang sedang berlangsung.',
+      ],
+      forms: {
+        headers: ['Tense', 'Pola', 'Contoh fungsi'],
+        rows: [
+          ['Simple present', 'Subject + V1 (-s/-es)', 'kebiasaan atau fakta'],
+          ['Present continuous', 'Subject + am/is/are + V-ing', 'tindakan yang sedang terjadi'],
+          ['Simple past', 'Subject + V2', 'kejadian lampau yang selesai'],
         ],
       },
-    ],
-  },
-  nouns: {
-    level: 'A2',
-    title: 'Nouns',
-    description: 'Nouns adalah kata benda untuk menyebut orang, tempat, benda, atau gagasan.',
-    wordFormType: 'plurals',
-    rules: [
-      'Sebagian besar kata benda yang dapat dihitung membentuk plural dengan menambahkan -s: cat → cats.',
-      'Tambahkan -es pada akhiran s, sh, ch, x, atau z: bus → buses, box → boxes.',
-      'Untuk konsonan + y, ubah y menjadi -ies: city → cities. Untuk vokal + y, cukup tambahkan -s: toy → toys.',
-      'Bentuk plural tidak beraturan perlu dihafalkan, misalnya child → children dan person → people.',
-      'Uncountable nouns seperti water, rice, dan information tidak memakai a/an atau bentuk plural. Gunakan satuan seperti a glass of water atau a piece of information.',
-    ],
-    wordForms: [
-      { singular: 'cat', plural: 'cats', meaning: 'kucing' },
-      { singular: 'bus', plural: 'buses', meaning: 'bus' },
-      { singular: 'box', plural: 'boxes', meaning: 'kotak' },
-      { singular: 'city', plural: 'cities', meaning: 'kota' },
-      { singular: 'toy', plural: 'toys', meaning: 'mainan' },
-      { singular: 'child', plural: 'children', meaning: 'anak' },
-      { singular: 'person', plural: 'people', meaning: 'orang' },
-      { singular: 'mouse', plural: 'mice', meaning: 'tikus' },
-      { singular: 'leaf', plural: 'leaves', meaning: 'daun' },
-      { singular: 'knife', plural: 'knives', meaning: 'pisau' },
-    ],
-    sections: [
-      {
-        title: 'Singular dan Plural',
-        explanation: 'Kata benda singular menyebut satu benda. Banyak kata benda menjadi plural dengan tambahan -s atau -es, tetapi beberapa kata memiliki bentuk tidak beraturan.',
-        examples: [
-          { sentence: 'One cat is sleeping. Two cats are playing.', meaning: 'Satu kucing sedang tidur. Dua kucing sedang bermain.' },
-          { sentence: 'One child is here. Three children are outside.', meaning: 'Satu anak ada di sini. Tiga anak ada di luar.' },
+      examples: [
+        { sentence: 'Rina studies English every day.', meaning: 'Rina belajar bahasa Inggris setiap hari.' },
+        { sentence: 'I am reading a story now.', meaning: 'Saya sedang membaca cerita sekarang.' },
+        { sentence: 'We watched a film last night.', meaning: 'Kami menonton film tadi malam.' },
+      ],
+    },
+  ],
+  a2: [
+    {
+      title: 'Future Forms (Will & Going To)',
+      rules: [
+        'Gunakan will + V1 untuk keputusan spontan, tawaran, atau prediksi.',
+        'Gunakan am/is/are going to + V1 untuk rencana yang sudah diputuskan atau prediksi dengan bukti saat ini.',
+        'Kata kerja utama tetap dalam bentuk dasar setelah will dan going to.',
+      ],
+      forms: {
+        headers: ['Bentuk', 'Pola', 'Contoh'],
+        rows: [
+          ['Will', 'Subject + will + V1', 'I will call you.'],
+          ['Going to', 'Subject + be + going to + V1', 'She is going to travel.'],
         ],
       },
-      {
-        title: 'Uncountable Nouns',
-        explanation: 'Uncountable nouns biasanya tidak dihitung satu per satu dan tidak menggunakan bentuk plural. Untuk menyebut jumlahnya, gunakan satuan seperti a glass of atau a piece of.',
-        examples: [
-          { sentence: 'We need some water.', meaning: 'Kami membutuhkan air.' },
-          { sentence: 'Could I have a glass of milk?', meaning: 'Bolehkah saya minta segelas susu?' },
+      examples: [
+        { sentence: 'I will help you with those bags.', meaning: 'Saya akan membantu membawa tas-tas itu.' },
+        { sentence: 'They are going to visit their cousins this weekend.', meaning: 'Mereka akan mengunjungi sepupu mereka akhir pekan ini.' },
+      ],
+    },
+    {
+      title: 'Countable & Uncountable Nouns',
+      rules: [
+        'Countable nouns dapat dihitung dan memiliki bentuk tunggal serta jamak. Uncountable nouns biasanya tidak dihitung satu per satu.',
+        'Gunakan many dan a few dengan kata benda yang dapat dihitung; gunakan much dan a little dengan kata benda yang tidak dapat dihitung.',
+        'Some lazim digunakan pada kalimat positif, sedangkan any umum digunakan pada pertanyaan dan kalimat negatif.',
+      ],
+      forms: {
+        headers: ['Jenis', 'Kata benda', 'Kuantitas'],
+        rows: [
+          ['Countable', 'apples', 'many / a few'],
+          ['Uncountable', 'milk', 'much / a little'],
+          ['Keduanya', 'some / any', 'bergantung pada konteks'],
         ],
       },
-    ],
-  },
-  adjectives: {
-    level: 'B1',
-    title: 'Adjectives',
-    description: 'Adjectives menerangkan kata benda. Bentuk comparative dan superlative membantu membandingkan sifat.',
-    wordFormType: 'comparison',
-    rules: [
-      'Kata sifat pendek umumnya memakai -er untuk comparative dan -est untuk superlative: fast → faster → fastest.',
-      'Jika kata berakhir dengan -e, tambahkan -r/-st; jika berakhir dengan konsonan + y, ubah y menjadi i; pola konsonan-vokal-konsonan tertentu menggandakan konsonan akhir.',
-      'Kata sifat panjang biasanya memakai more dan most: more careful, the most careful.',
-      'Gunakan than setelah comparative saat menyebut pembanding. Superlative biasanya didahului the.',
-      'Beberapa bentuk tidak beraturan: good → better → best dan bad → worse → worst.',
-    ],
-    wordForms: [
-      { positive: 'fast', comparative: 'faster', superlative: 'fastest' },
-      { positive: 'good', comparative: 'better', superlative: 'best' },
-      { positive: 'tall', comparative: 'taller', superlative: 'tallest' },
-      { positive: 'easy', comparative: 'easier', superlative: 'easiest' },
-      { positive: 'interesting', comparative: 'more interesting', superlative: 'most interesting' },
-      { positive: 'bad', comparative: 'worse', superlative: 'worst' },
-    ],
-    sections: [
-      {
-        title: 'Comparative',
-        explanation: 'Gunakan comparative untuk membandingkan dua orang atau benda. Kata sifat pendek biasanya mendapat -er; kata sifat lebih panjang umumnya menggunakan more.',
-        examples: [
-          { sentence: 'A cheetah is faster than a horse.', meaning: 'Cheetah lebih cepat daripada kuda.' },
-          { sentence: 'This exercise is more difficult than the last one.', meaning: 'Latihan ini lebih sulit daripada latihan sebelumnya.' },
+      examples: [
+        { sentence: 'There are a few apples in the bowl.', meaning: 'Ada beberapa apel di dalam mangkuk.' },
+        { sentence: 'We do not have much milk left.', meaning: 'Susu yang tersisa tidak banyak.' },
+      ],
+    },
+    {
+      title: 'Comparatives & Superlatives',
+      rules: [
+        'Gunakan comparative untuk membandingkan dua hal. Kata sifat pendek biasanya mendapat -er dan diikuti than.',
+        'Gunakan the + superlative untuk membandingkan satu hal dengan seluruh kelompok.',
+        'Kata sifat panjang biasanya menggunakan more dan the most; beberapa bentuk seperti good memiliki perubahan tidak beraturan.',
+      ],
+      forms: {
+        headers: ['Positive', 'Comparative', 'Superlative'],
+        rows: [
+          ['small', 'smaller', 'the smallest'],
+          ['happy', 'happier', 'the happiest'],
+          ['interesting', 'more interesting', 'the most interesting'],
+          ['good', 'better', 'the best'],
         ],
       },
-      {
-        title: 'Superlative',
-        explanation: 'Gunakan superlative untuk menyatakan tingkat sifat paling tinggi dalam suatu kelompok. Kata sifat pendek biasanya mendapat -est, sedangkan kata sifat lebih panjang menggunakan most.',
-        examples: [
-          { sentence: 'The cheetah is the fastest land animal.', meaning: 'Cheetah adalah hewan darat tercepat.' },
-          { sentence: 'It is the most interesting chapter in the book.', meaning: 'Ini adalah bab paling menarik dalam buku tersebut.' },
+      examples: [
+        { sentence: 'This room is smaller than the kitchen.', meaning: 'Ruangan ini lebih kecil daripada dapur.' },
+        { sentence: 'That was the most exciting game of the season.', meaning: 'Itu pertandingan paling seru musim ini.' },
+      ],
+    },
+  ],
+  b1: [
+    {
+      title: 'Present Perfect',
+      rules: [
+        'Bentuk present perfect adalah have/has + V3. Gunakan untuk pengalaman atau kejadian lampau yang hasilnya masih relevan sekarang.',
+        'Gunakan ever dan never untuk pengalaman, serta already, just, dan yet untuk menjelaskan waktu relatif suatu kejadian.',
+        'Jangan gunakan present perfect dengan waktu lampau yang sudah selesai seperti yesterday atau in 2020.',
+      ],
+      forms: {
+        headers: ['Jenis kalimat', 'Pola', 'Contoh'],
+        rows: [
+          ['Positif', 'Subject + have/has + V3', 'She has finished.'],
+          ['Negatif', 'Subject + have/has not + V3', 'We have not seen it.'],
+          ['Pertanyaan', 'Have/Has + subject + V3?', 'Have you ever travelled?'],
         ],
       },
-      {
-        title: 'Bentuk Tidak Beraturan',
-        explanation: 'Beberapa kata sifat memiliki bentuk perbandingan khusus yang tidak mengikuti pola -er/-est atau more/most.',
-        examples: [
-          { sentence: 'This route is better than the old one; it is the best option.', meaning: 'Rute ini lebih baik daripada yang lama; ini pilihan terbaik.' },
+      examples: [
+        { sentence: 'I have visited Singapore twice.', meaning: 'Saya pernah mengunjungi Singapura dua kali.' },
+        { sentence: 'Mira has just sent the email.', meaning: 'Mira baru saja mengirim email itu.' },
+      ],
+    },
+    {
+      title: 'Passive Voice',
+      rules: [
+        'Kalimat pasif menekankan penerima tindakan. Bentuk dasarnya adalah be + V3.',
+        'Pilih bentuk be sesuai tense dan subjek. Pelaku tindakan dapat disebut dengan by jika informasinya penting.',
+        'Objek kalimat aktif menjadi subjek pada kalimat pasif.',
+      ],
+      forms: {
+        headers: ['Tense', 'Pola pasif', 'Contoh'],
+        rows: [
+          ['Present simple', 'am/is/are + V3', 'The room is cleaned.'],
+          ['Past simple', 'was/were + V3', 'The bridge was built.'],
+          ['Future', 'will be + V3', 'The results will be announced.'],
         ],
       },
-    ],
-  },
-  adverbs: {
-    level: 'B2',
-    title: 'Adverbs',
-    description: 'Adverbs menerangkan kata kerja, kata sifat, atau kata keterangan lain. Beberapa adverbs juga memiliki bentuk comparative dan superlative.',
-    wordFormType: 'comparison',
-    rules: [
-      'Adverbs pendek seperti fast dan hard dapat memakai -er dan -est: fast → faster → fastest.',
-      'Adverbs berakhiran -ly umumnya memakai more dan most: more carefully, most carefully.',
-      'Gunakan than untuk membandingkan dua tindakan. Untuk menyatakan tingkat tertinggi, superlative umumnya didahului the.',
-      'Bentuk tidak beraturan yang umum adalah well → better → best.',
-    ],
-    wordForms: [
-      { positive: 'fast', comparative: 'faster', superlative: 'fastest' },
-      { positive: 'well', comparative: 'better', superlative: 'best' },
-      { positive: 'hard', comparative: 'harder', superlative: 'hardest' },
-      { positive: 'early', comparative: 'earlier', superlative: 'earliest' },
-      { positive: 'carefully', comparative: 'more carefully', superlative: 'most carefully' },
-      { positive: 'clearly', comparative: 'more clearly', superlative: 'most clearly' },
-    ],
-    sections: [
-      {
-        title: 'Fungsi Adverbs',
-        explanation: 'Adverbs sering menjelaskan bagaimana, kapan, atau seberapa sering suatu tindakan terjadi. Banyak adverbs dibentuk dengan menambahkan -ly pada kata sifat.',
-        examples: [
-          { sentence: 'She speaks clearly.', meaning: 'Dia berbicara dengan jelas.' },
-          { sentence: 'We often study together.', meaning: 'Kami sering belajar bersama.' },
+      examples: [
+        { sentence: 'The novel was written by an Indonesian author.', meaning: 'Novel itu ditulis oleh seorang penulis Indonesia.' },
+        { sentence: 'New safety rules are introduced every year.', meaning: 'Aturan keselamatan baru diperkenalkan setiap tahun.' },
+      ],
+    },
+    {
+      title: 'Modal Verbs for Advice & Obligation',
+      rules: [
+        'Modal verb diikuti V1 tanpa to, kecuali pada bentuk tertentu seperti ought to.',
+        'Gunakan should untuk saran, must untuk kewajiban kuat, dan have to untuk kewajiban yang berasal dari aturan atau keadaan.',
+        'Must not berarti larangan, sedangkan do not have to berarti sesuatu tidak wajib dilakukan.',
+      ],
+      forms: {
+        headers: ['Modal', 'Fungsi', 'Contoh pola'],
+        rows: [
+          ['should', 'saran', 'should + V1'],
+          ['must', 'kewajiban kuat / larangan', 'must (not) + V1'],
+          ['have to', 'kewajiban', 'have to + V1'],
         ],
       },
-      {
-        title: 'Comparative dan Superlative',
-        explanation: 'Adverbs pendek seperti fast dapat memakai -er dan -est. Adverbs berakhiran -ly umumnya menggunakan more dan most.',
-        examples: [
-          { sentence: 'Lina runs fast, but Bima runs faster. Rafi runs the fastest.', meaning: 'Lina berlari cepat, tetapi Bima berlari lebih cepat. Rafi berlari paling cepat.' },
-          { sentence: 'She explained the topic more clearly than I did.', meaning: 'Dia menjelaskan topik itu dengan lebih jelas daripada saya.' },
+      examples: [
+        { sentence: 'You should save a copy of your work.', meaning: 'Kamu sebaiknya menyimpan salinan pekerjaanmu.' },
+        { sentence: 'Visitors must not touch the paintings.', meaning: 'Pengunjung tidak boleh menyentuh lukisan.' },
+      ],
+    },
+  ],
+  b2: [
+    {
+      title: 'Conditionals (Zero, First, Second & Third)',
+      rules: [
+        'Zero conditional menyatakan fakta umum: if + present simple, present simple.',
+        'First conditional menyatakan kemungkinan nyata di masa depan: if + present simple, will + V1.',
+        'Second conditional membahas situasi khayalan saat ini; third conditional membayangkan hasil berbeda di masa lampau.',
+      ],
+      forms: {
+        headers: ['Jenis', 'Klausa if', 'Klausa hasil'],
+        rows: [
+          ['Zero', 'present simple', 'present simple'],
+          ['First', 'present simple', 'will + V1'],
+          ['Second', 'past simple', 'would + V1'],
+          ['Third', 'past perfect', 'would have + V3'],
         ],
       },
-    ],
-  },
-  prepositions: {
-    level: 'C1',
-    title: 'Prepositions',
-    description: 'Prepositions menghubungkan kata benda atau kata ganti dengan bagian kalimat lain, misalnya untuk menunjukkan tempat dan waktu.',
-    rules: [
-      'In biasanya menyatakan ruang tertutup atau area luas; on menyatakan permukaan; at menunjuk titik atau lokasi spesifik.',
-      'Untuk waktu, gunakan in dengan bulan, tahun, dan periode; on dengan hari dan tanggal; at dengan jam atau waktu spesifik.',
-      'Preposisi arah seperti to, into, dan onto menunjukkan gerakan menuju atau masuk ke suatu tempat.',
-      'Preposisi sering menjadi bagian pasangan kata yang tetap, misalnya interested in, depend on, dan arrive at/in.',
-      'Pilihan preposisi bergantung pada konteks dan pasangan katanya; terjemahan langsung dari bahasa Indonesia tidak selalu tepat.',
-    ],
-    examples: [
-      { sentence: 'The keys are in the drawer.', meaning: 'Kunci-kunci itu ada di dalam laci.' },
-      { sentence: 'The notebook is on the desk.', meaning: 'Buku catatan itu ada di atas meja.' },
-      { sentence: 'Meet me at the station at noon.', meaning: 'Temui saya di stasiun pada tengah hari.' },
-      { sentence: 'The course begins in September, on the second Monday.', meaning: 'Kursus dimulai pada bulan September, pada hari Senin kedua.' },
-      { sentence: 'She walked into the room and put her bag onto the chair.', meaning: 'Dia berjalan masuk ke ruangan dan meletakkan tasnya di atas kursi.' },
-    ],
-    sections: [
-      {
-        title: 'Prepositions of Place',
-        explanation: 'Preposisi tempat menjelaskan posisi atau lokasi. In sering berarti di dalam, on menunjukkan permukaan, dan at menunjuk lokasi tertentu.',
-        examples: [
-          { sentence: 'The keys are in the drawer.', meaning: 'Kunci-kunci itu ada di dalam laci.' },
-          { sentence: 'The notebook is on the desk.', meaning: 'Buku catatan itu ada di atas meja.' },
+      examples: [
+        { sentence: 'If water reaches 100°C, it boils.', meaning: 'Jika air mencapai 100°C, air mendidih.' },
+        { sentence: 'If I had known about the delay, I would have left later.', meaning: 'Jika saya tahu tentang keterlambatan itu, saya akan berangkat lebih lambat.' },
+      ],
+    },
+    {
+      title: 'Reported Speech',
+      rules: [
+        'Reported speech menyampaikan kembali ucapan tanpa mengutip kata-kata secara langsung.',
+        'Jika reporting verb berada di masa lampau, tense sering mundur satu tingkat: present menjadi past dan will menjadi would.',
+        'Sesuaikan kata ganti, keterangan waktu, dan tempat dengan sudut pandang pelapor.',
+      ],
+      forms: {
+        headers: ['Direct speech', 'Reported speech'],
+        rows: [
+          ['“I am tired.”', 'She said (that) she was tired.'],
+          ['“We will return.”', 'They said (that) they would return.'],
+          ['“I saw him yesterday.”', 'He said he had seen him the day before.'],
         ],
       },
-      {
-        title: 'Prepositions of Time',
-        explanation: 'In lazim digunakan untuk bulan atau tahun, on untuk hari dan tanggal, sedangkan at untuk waktu yang spesifik.',
-        examples: [
-          { sentence: 'The course starts in July, on Monday, at 9 a.m.', meaning: 'Kursus dimulai pada bulan Juli, hari Senin, pukul 9 pagi.' },
+      examples: [
+        { sentence: 'Lina said that she needed more time.', meaning: 'Lina mengatakan bahwa dia membutuhkan lebih banyak waktu.' },
+        { sentence: 'He asked whether I had finished the report.', meaning: 'Dia bertanya apakah saya sudah menyelesaikan laporan.' },
+      ],
+    },
+    {
+      title: 'Defining & Non-defining Relative Clauses',
+      rules: [
+        'Relative clause memberi informasi tentang noun. Gunakan who untuk orang, which untuk benda, dan that terutama pada defining clause.',
+        'Defining clause menentukan identitas noun dan tidak dipisahkan dengan koma.',
+        'Non-defining clause memberi informasi tambahan, dipisahkan dengan koma, dan tidak menggunakan that.',
+      ],
+      forms: {
+        headers: ['Kata penghubung', 'Rujukan', 'Contoh'],
+        rows: [
+          ['who', 'orang', 'the colleague who called'],
+          ['which', 'benda / hewan', 'the book which won'],
+          ['where', 'tempat', 'the town where we met'],
         ],
       },
-    ],
-  },
-  tenses: {
-    level: 'C2',
-    title: 'Tenses',
-    description: 'Tenses menggabungkan waktu dan aspek untuk menunjukkan kapan suatu tindakan berlangsung serta bagaimana tindakan itu dipandang.',
-    rules: [
-      'Present simple menyatakan kebiasaan, fakta umum, dan keadaan; present continuous menekankan tindakan yang sedang berlangsung atau situasi sementara.',
-      'Past simple digunakan untuk kejadian selesai pada waktu lampau yang jelas. Present perfect menghubungkan pengalaman atau hasil lampau dengan masa kini dan biasanya tidak dipakai bersama waktu lampau yang sudah selesai.',
-      'Past continuous memberi latar atau tindakan yang sedang berlangsung saat kejadian lain terjadi; past perfect menunjukkan kejadian yang lebih dahulu daripada kejadian lampau lainnya.',
-      'Will sering menyatakan keputusan spontan atau prediksi. Be going to umum untuk rencana dan prediksi yang didukung bukti.',
-      'Pilih tense berdasarkan waktu acuan dan aspek tindakan, bukan hanya berdasarkan satu kata penanda waktu.',
-    ],
-    examples: [
-      { sentence: 'She teaches at a school every weekday.', meaning: 'Dia mengajar di sekolah setiap hari kerja.' },
-      { sentence: 'She is teaching an online class this week.', meaning: 'Minggu ini dia sedang mengajar kelas daring.' },
-      { sentence: 'I visited Japan in 2022.', meaning: 'Saya mengunjungi Jepang pada tahun 2022.' },
-      { sentence: 'I have visited Japan twice.', meaning: 'Saya sudah mengunjungi Jepang dua kali.' },
-      { sentence: 'When I arrived, they had already started the meeting.', meaning: 'Saat saya tiba, mereka sudah memulai rapat.' },
-      { sentence: 'Look at those clouds; it is going to rain.', meaning: 'Lihat awan itu; hujan akan turun.' },
-    ],
-    sections: [
-      {
-        title: 'Present Simple dan Present Continuous',
-        explanation: 'Present simple digunakan untuk kebiasaan atau fakta umum. Present continuous menggambarkan tindakan yang sedang berlangsung atau situasi sementara.',
-        examples: [
-          { sentence: 'She teaches at a school. She is teaching an online class this week.', meaning: 'Dia mengajar di sebuah sekolah. Minggu ini dia sedang mengajar kelas daring.' },
+      examples: [
+        { sentence: 'The scientist who led the study will speak today.', meaning: 'Ilmuwan yang memimpin penelitian itu akan berbicara hari ini.' },
+        { sentence: 'My laptop, which I bought last year, needs a repair.', meaning: 'Laptop saya, yang dibeli tahun lalu, perlu diperbaiki.' },
+      ],
+    },
+  ],
+  c1: [
+    {
+      title: 'Inversion for Emphasis',
+      rules: [
+        'Inversion menempatkan auxiliary verb sebelum subjek untuk memberi penekanan, biasanya setelah adverbial negatif atau pembatas di awal kalimat.',
+        'Jika kalimat asal tidak memiliki auxiliary, gunakan do, does, atau did sesuai tense.',
+        'Struktur ini cenderung formal dan tidak digunakan untuk semua kalimat negatif.',
+      ],
+      forms: {
+        headers: ['Pembuka', 'Pola', 'Contoh'],
+        rows: [
+          ['Never', 'Never + auxiliary + subject + verb', 'Never have I seen such detail.'],
+          ['Rarely', 'Rarely + auxiliary + subject + verb', 'Rarely does she complain.'],
+          ['Not until', 'Not until ... + auxiliary + subject + verb', 'Not until dusk did they arrive.'],
         ],
       },
-      {
-        title: 'Past Simple dan Present Perfect',
-        explanation: 'Past simple menyatakan kejadian yang selesai pada waktu lampau yang jelas. Present perfect menghubungkan pengalaman atau hasil masa lalu dengan keadaan sekarang.',
-        examples: [
-          { sentence: 'I visited Japan in 2022.', meaning: 'Saya mengunjungi Jepang pada tahun 2022.' },
-          { sentence: 'I have visited Japan twice.', meaning: 'Saya sudah mengunjungi Jepang dua kali.' },
+      examples: [
+        { sentence: 'Only after the meeting did we understand the decision.', meaning: 'Baru setelah rapat kami memahami keputusan tersebut.' },
+        { sentence: 'Under no circumstances should the door be left unlocked.', meaning: 'Dalam keadaan apa pun pintu tidak boleh dibiarkan tidak terkunci.' },
+      ],
+    },
+    {
+      title: 'Cleft Sentences & Focus',
+      rules: [
+        'Cleft sentence membagi satu gagasan menjadi dua bagian untuk menonjolkan informasi tertentu.',
+        'Pola it-cleft adalah It + be + fokus + that/who + klausa.',
+        'Pola what-cleft menempatkan hal yang ingin ditekankan pada awal kalimat, biasanya dengan What ... is/was ... .',
+      ],
+      forms: {
+        headers: ['Pola', 'Fokus', 'Contoh'],
+        rows: [
+          ['It-cleft', 'orang / benda / waktu', 'It was Maya who found the key.'],
+          ['What-cleft', 'gagasan / tindakan', 'What we need is a clear plan.'],
         ],
       },
-      {
-        title: 'Future Forms',
-        explanation: 'Will sering digunakan untuk keputusan spontan atau prediksi. Be going to umum digunakan untuk rencana dan prediksi berdasarkan bukti saat ini.',
-        examples: [
-          { sentence: 'I will answer the phone. We are going to start a new course next month.', meaning: 'Saya akan mengangkat telepon. Kami akan memulai kursus baru bulan depan.' },
+      examples: [
+        { sentence: 'It was the final chapter that changed my perspective.', meaning: 'Bab terakhirlah yang mengubah sudut pandang saya.' },
+        { sentence: 'What surprised us most was the audience response.', meaning: 'Hal yang paling mengejutkan kami adalah tanggapan penonton.' },
+      ],
+    },
+    {
+      title: 'Advanced Modality & Hedging',
+      rules: [
+        'Modal perfect (modal + have + V3) digunakan untuk menilai kemungkinan atau kewajiban yang berkaitan dengan masa lampau.',
+        'Must have menunjukkan kesimpulan yang kuat; might have dan could have menunjukkan kemungkinan yang lebih terbuka.',
+        'Ungkapan hedging seperti may, appears to, dan is likely to membantu menyampaikan klaim secara hati-hati.',
+      ],
+      forms: {
+        headers: ['Bentuk', 'Makna umum', 'Contoh'],
+        rows: [
+          ['must have + V3', 'kesimpulan kuat tentang masa lampau', 'They must have forgotten.'],
+          ['might have + V3', 'kemungkinan masa lampau', 'She might have taken the train.'],
+          ['could have + V3', 'kemungkinan / peluang yang terlewat', 'We could have missed the turn.'],
         ],
       },
-    ],
-  },
+      examples: [
+        { sentence: 'The figures may indicate a gradual improvement.', meaning: 'Angka-angka itu mungkin menunjukkan peningkatan bertahap.' },
+        { sentence: 'He must have misunderstood the instructions.', meaning: 'Dia pasti salah memahami instruksi tersebut.' },
+      ],
+    },
+  ],
+  c2: [
+    {
+      title: 'Subjunctive & Mandative Structures',
+      rules: [
+        'Dalam mandative subjunctive, bentuk dasar kata kerja digunakan setelah ungkapan tuntutan, rekomendasi, atau keharusan.',
+        'Pola formal yang umum adalah suggest/recommend/insist + that + subject + base verb.',
+        'Dalam gaya British English, should + V1 juga dapat digunakan pada klausa tersebut.',
+      ],
+      forms: {
+        headers: ['Struktur', 'Pola', 'Contoh'],
+        rows: [
+          ['Mandative subjunctive', 'suggest that + subject + V1', 'They suggested that he apply.'],
+          ['Should-form', 'recommend that + subject + should + V1', 'I recommend that she should wait.'],
+        ],
+      },
+      examples: [
+        { sentence: 'The committee insisted that every member be informed.', meaning: 'Komite bersikeras agar setiap anggota diberi tahu.' },
+        { sentence: 'It is essential that the data remain confidential.', meaning: 'Sangat penting agar data tetap rahasia.' },
+      ],
+    },
+    {
+      title: 'Participle Clauses & Reduction',
+      rules: [
+        'Participle clause dapat memadatkan klausa adverbial atau relative dengan menggunakan present participle, past participle, atau perfect participle.',
+        'Subjek tersirat pada participle clause umumnya harus sama dengan subjek klausa utama agar makna tidak rancu.',
+        'Gunakan having + V3 untuk menekankan bahwa tindakan participle terjadi lebih dahulu.',
+      ],
+      forms: {
+        headers: ['Bentuk', 'Fungsi umum', 'Contoh'],
+        rows: [
+          ['V-ing', 'tindakan bersamaan / sebab', 'Walking home, she called her friend.'],
+          ['V3', 'makna pasif', 'Designed in 1920, the hall remains in use.'],
+          ['Having + V3', 'tindakan lebih dahulu', 'Having checked the figures, he signed.'],
+        ],
+      },
+      examples: [
+        { sentence: 'Having completed the review, the panel published its findings.', meaning: 'Setelah menyelesaikan peninjauan, panel menerbitkan temuannya.' },
+        { sentence: 'Written in clear language, the guide is easy to follow.', meaning: 'Ditulis dengan bahasa yang jelas, panduan itu mudah diikuti.' },
+      ],
+    },
+    {
+      title: 'Tense, Aspect & Nuance',
+      rules: [
+        'Pemilihan tense mempertimbangkan waktu acuan dan aspek, bukan hanya penanda waktu. Present perfect dapat menekankan relevansi kini, sedangkan past simple menempatkan kejadian dalam waktu lampau yang selesai.',
+        'Past perfect menempatkan suatu kejadian sebelum titik acuan di masa lampau; past perfect continuous menonjolkan durasi atau proses.',
+        'Modalitas, adverbial, dan pilihan aspek dapat mengubah tingkat kepastian, sudut pandang, dan fokus informasi.',
+      ],
+      forms: {
+        headers: ['Bentuk', 'Fokus', 'Contoh'],
+        rows: [
+          ['Past simple', 'kejadian selesai pada waktu lampau', 'She worked there for a decade.'],
+          ['Present perfect', 'pengalaman / relevansi sampai kini', 'She has worked there for a decade.'],
+          ['Past perfect continuous', 'durasi sebelum titik lampau', 'She had been working for hours.'],
+        ],
+      },
+      examples: [
+        { sentence: 'By the time the talks resumed, both sides had reconsidered their positions.', meaning: 'Saat perundingan dilanjutkan, kedua pihak telah mempertimbangkan kembali posisi mereka.' },
+        { sentence: 'She has been researching the topic since the project began.', meaning: 'Dia telah meneliti topik itu sejak proyek dimulai.' },
+      ],
+    },
+  ],
 };
 
-const slug = Astro.params.slug ?? '';
-const lesson = grammarLessons[slug];
-if (!lesson) return new Response('Materi tata bahasa tidak ditemukan.', { status: 404 });
-const vocab = await getAllVocabByLevel(lesson.level);
-const wordFormLayout = lesson.wordFormType ? wordFormLayouts[lesson.wordFormType] : undefined;
+const levelSlugs = Object.keys(grammarContentByLevel) as GrammarLevelSlug[];
+const slug = Astro.params.slug?.toLowerCase() ?? '';
+if (!levelSlugs.includes(slug as GrammarLevelSlug)) {
+  return new Response('Materi tata bahasa tidak ditemukan.', { status: 404 });
+}
+
+const levelSlug = slug as GrammarLevelSlug;
+const level = levelSlug.toUpperCase() as CefrLevel;
+const topics = grammarContentByLevel[levelSlug];
+const vocab = await getAllVocabByLevel(level);
+const irregularVerbForms = new Map<string, [string, string, string]>([
+  ['be', ['be', 'was/were', 'been']],
+  ['go', ['go', 'went', 'gone']],
+  ['went', ['go', 'went', 'gone']],
+  ['gone', ['go', 'went', 'gone']],
+  ['eat', ['eat', 'ate', 'eaten']],
+  ['ate', ['eat', 'ate', 'eaten']],
+  ['eaten', ['eat', 'ate', 'eaten']],
+  ['run', ['run', 'ran', 'run']],
+  ['ran', ['run', 'ran', 'run']],
+  ['make', ['make', 'made', 'made']],
+  ['made', ['make', 'made', 'made']],
+  ['take', ['take', 'took', 'taken']],
+  ['took', ['take', 'took', 'taken']],
+  ['taken', ['take', 'took', 'taken']],
+  ['play', ['play', 'played', 'played']],
+  ['see', ['see', 'saw', 'seen']],
+  ['saw', ['see', 'saw', 'seen']],
+  ['seen', ['see', 'saw', 'seen']],
+  ['write', ['write', 'wrote', 'written']],
+  ['wrote', ['write', 'wrote', 'written']],
+  ['written', ['write', 'wrote', 'written']],
+  ['have', ['have', 'had', 'had']],
+  ['had', ['have', 'had', 'had']],
+  ['do', ['do', 'did', 'done']],
+  ['did', ['do', 'did', 'done']],
+  ['done', ['do', 'did', 'done']],
+]);
+const vocabRows = vocab.map((item) => ({
+  ...item,
+  verbForms: irregularVerbForms.get(item.word.trim().toLowerCase()),
+}));
+const hasVerbForms = vocabRows.some(({ verbForms }) => verbForms !== undefined);
+const levelTitle = `Grammar Level ${level}`;
+const levelDescription = `Kumpulan materi tata bahasa Inggris level ${level} dengan aturan, tabel bentuk, dan contoh kalimat.`;
 ---
 
 <DashboardLayout
-  title={`${lesson.title} | Katalog Tata Bahasa Inggris | NdUniverse`}
-  description={lesson.description}
+  title={`${levelTitle} | Katalog Tata Bahasa Inggris | NdUniverse`}
+  description={levelDescription}
   active="catalog"
   user={Astro.locals.user}
   profile={Astro.locals.profile}
@@ -345,93 +450,90 @@ const wordFormLayout = lesson.wordFormType ? wordFormLayouts[lesson.wordFormType
   <main class="grammar-lesson">
     <a class="back-link" href="/en/grammar/materi">← Kembali ke Katalog</a>
     <header class="lesson-header">
-      <p class="eyebrow">Grammar · Level {lesson.level}</p>
-      <h1>{lesson.title}</h1>
-      <p class="lead">{lesson.description}</p>
+      <p class="eyebrow">Grammar · Level {level}</p>
+      <h1>{levelTitle}</h1>
+      <p class="lead">{levelDescription}</p>
     </header>
 
-    {lesson.rules && (
-      <section class="lesson-section rules-section">
-        <h2>Aturan Penggunaan</h2>
-        <ul class="rules-list">
-          {lesson.rules.map((rule) => <li>{rule}</li>)}
-        </ul>
-      </section>
-    )}
+    {topics.map((topic, index) => (
+      <div class="topic-group">
+        {index > 0 && <hr class="topic-divider" />}
+        <article class="topic">
+          <h2>{topic.title}</h2>
+          <section class="lesson-section">
+            <h3>Aturan Penggunaan</h3>
+            <ul class="rules-list">
+              {topic.rules.map((rule) => <li>{rule}</li>)}
+            </ul>
+          </section>
 
-    {wordFormLayout && lesson.wordForms && (
-      <section class="lesson-section word-forms-section">
-        <h2>{wordFormLayout.title}</h2>
-        <div class={`word-form-table-wrap ${lesson.wordFormType ?? ''}`} role="region" aria-label={wordFormLayout.title} tabindex="0">
-          <table>
-            <thead>
-              <tr>
-                {wordFormLayout.columns.map((column) => <th scope="col">{column.label}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {lesson.wordForms.map((wordForm) => (
-                <tr>
-                  {wordFormLayout.columns.map((column) => (
-                    <td lang={column.key === 'meaning' ? 'id' : 'en'}>{wordForm[column.key]}</td>
-                  ))}
-                </tr>
+          {topic.forms && (
+            <section class="lesson-section">
+              <h3>Tabel Bentuk Kata</h3>
+              <div class="table-wrap" role="region" aria-label={`Tabel bentuk kata: ${topic.title}`} tabindex="0">
+                <table>
+                  <thead>
+                    <tr>{topic.forms.headers.map((header) => <th scope="col">{header}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {topic.forms.rows.map((row) => (
+                      <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          <section class="lesson-section">
+            <h3>Contoh Kalimat</h3>
+            <div class="examples">
+              {topic.examples.map((example) => (
+                <article class="example-card">
+                  <p class="example-sentence" lang="en">{example.sentence}</p>
+                  <p class="example-meaning">{example.meaning}</p>
+                </article>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    )}
-
-    {lesson.examples && (
-      <section class="lesson-section structured-examples-section">
-        <h2>Contoh Kalimat</h2>
-        <div class="examples">
-          {lesson.examples.map((example) => (
-            <article class="example-card">
-              <p class="example-sentence" lang="en">{example.sentence}</p>
-              <p class="example-meaning">{example.meaning}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-    )}
-
-    {lesson.sections.map((section) => (
-      <section class="lesson-section">
-        <h2>{section.title}</h2>
-        <p>{section.explanation}</p>
-        <div class="examples">
-          {section.examples.map((example) => (
-            <article class="example-card">
-              <p class="example-sentence" lang="en">{example.sentence}</p>
-              <p class="example-meaning">{example.meaning}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+            </div>
+          </section>
+        </article>
+      </div>
     ))}
 
     <section class="vocabulary-section" aria-labelledby="vocabulary-heading">
       <header>
-        <h2 id="vocabulary-heading">Kosakata Level {lesson.level}</h2>
-        <p>{vocab.length} kosakata dari seluruh materi level {lesson.level}.</p>
+        <h2 id="vocabulary-heading">Kosakata Lengkap Level {level} ({vocab.length} Kata)</h2>
+        <p>{vocab.length} kosakata dari seluruh materi level {level}.</p>
       </header>
-      {vocab.length > 0 ? (
-        <div class="vocabulary-table-wrap" role="region" aria-label={`Tabel kosakata level ${lesson.level}`} tabindex="0">
+      {vocabRows.length > 0 ? (
+        <div class="vocabulary-table-wrap" role="region" aria-label={`Tabel kosakata lengkap level ${level}`} tabindex="0">
           <table>
             <thead>
               <tr>
                 <th scope="col">Kata</th>
                 <th scope="col">Arti</th>
+                {hasVerbForms && (
+                  <>
+                    <th scope="col">V1</th>
+                    <th scope="col">V2</th>
+                    <th scope="col">V3</th>
+                  </>
+                )}
                 <th scope="col">Contoh Kalimat</th>
               </tr>
             </thead>
             <tbody>
-              {vocab.map(({ word, translation, context }) => (
+              {vocabRows.map(({ word, translation, context, verbForms }) => (
                 <tr>
                   <td lang="en">{word}</td>
                   <td>{translation}</td>
+                  {hasVerbForms && (
+                    <>
+                      <td lang="en">{verbForms?.[0]}</td>
+                      <td lang="en">{verbForms?.[1]}</td>
+                      <td lang="en">{verbForms?.[2]}</td>
+                    </>
+                  )}
                   <td lang="en">{context}</td>
                 </tr>
               ))}
@@ -439,7 +541,7 @@ const wordFormLayout = lesson.wordFormType ? wordFormLayouts[lesson.wordFormType
           </table>
         </div>
       ) : (
-        <p class="empty-state">Belum ada kosakata untuk level {lesson.level}.</p>
+        <p class="empty-state">Belum ada kosakata untuk level {level}.</p>
       )}
     </section>
   </main>
@@ -449,7 +551,7 @@ const wordFormLayout = lesson.wordFormType ? wordFormLayouts[lesson.wordFormType
   .grammar-lesson {
     display: grid;
     gap: 1.5rem;
-    width: min(800px, 100%);
+    width: min(900px, 100%);
     margin: 0 auto;
     padding: 1rem 0 3rem;
   }
@@ -467,6 +569,8 @@ const wordFormLayout = lesson.wordFormType ? wordFormLayouts[lesson.wordFormType
   }
 
   .lesson-header,
+  .topic-group,
+  .topic,
   .lesson-section {
     display: grid;
     gap: 0.8rem;
@@ -489,8 +593,13 @@ const wordFormLayout = lesson.wordFormType ? wordFormLayouts[lesson.wordFormType
 
   h2 {
     margin: 0;
-    font-size: clamp(1.25rem, 3vw, 1.65rem);
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
     line-height: 1.3;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.1rem;
   }
 
   .lead,
@@ -499,6 +608,21 @@ const wordFormLayout = lesson.wordFormType ? wordFormLayouts[lesson.wordFormType
     color: var(--muted);
     font-size: 1.05rem;
     line-height: 1.75;
+  }
+
+  .topic {
+    gap: 1rem;
+  }
+
+  .topic-group {
+    gap: 1.5rem;
+  }
+
+  .topic-divider {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--border);
   }
 
   .lesson-section {
@@ -522,45 +646,45 @@ const wordFormLayout = lesson.wordFormType ? wordFormLayouts[lesson.wordFormType
     color: var(--accent-gold);
   }
 
-  .word-form-table-wrap {
+  .table-wrap,
+  .vocabulary-table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border);
     border-radius: 8px;
+    background: var(--card-bg);
   }
 
-  .word-form-table-wrap table {
+  .table-wrap table,
+  .vocabulary-table-wrap table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
   }
 
-  .word-form-table-wrap.verbs table {
-    min-width: 700px;
-  }
-
-  .word-form-table-wrap.comparison table {
-    min-width: 460px;
-  }
-
-  .word-form-table-wrap th,
-  .word-form-table-wrap td {
+  .table-wrap th,
+  .table-wrap td,
+  .vocabulary-table-wrap th,
+  .vocabulary-table-wrap td {
     padding: 0.75rem 0.85rem;
     border-bottom: 1px solid var(--border);
     line-height: 1.55;
     vertical-align: top;
   }
 
-  .word-form-table-wrap th {
+  .table-wrap th,
+  .vocabulary-table-wrap th {
     color: var(--accent-gold);
     font-size: 0.85rem;
     white-space: nowrap;
   }
 
-  .word-form-table-wrap tr:last-child td {
+  .table-wrap tr:last-child td,
+  .vocabulary-table-wrap tr:last-child td {
     border-bottom: 0;
   }
 
-  .word-form-table-wrap td:first-child {
+  .table-wrap td:first-child,
+  .vocabulary-table-wrap td:first-child {
     font-weight: 700;
   }
 
@@ -607,42 +731,9 @@ const wordFormLayout = lesson.wordFormType ? wordFormLayouts[lesson.wordFormType
     color: var(--muted);
   }
 
-  .vocabulary-table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--card-bg);
-  }
-
-  .vocabulary-table-wrap table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-  }
-
-  .vocabulary-table-wrap th,
-  .vocabulary-table-wrap td {
-    padding: 0.8rem 1rem;
-    border-bottom: 1px solid var(--border);
-    line-height: 1.6;
-    vertical-align: top;
-  }
-
-  .vocabulary-table-wrap th {
-    color: var(--accent-gold);
-    font-size: 0.85rem;
-    white-space: nowrap;
-  }
-
-  .vocabulary-table-wrap tr:last-child td {
-    border-bottom: 0;
-  }
-
-  .vocabulary-table-wrap td:first-child {
-    font-weight: 700;
-  }
-
   @media (max-width: 600px) {
+    .table-wrap th,
+    .table-wrap td,
     .vocabulary-table-wrap th,
     .vocabulary-table-wrap td {
       padding: 0.7rem;
