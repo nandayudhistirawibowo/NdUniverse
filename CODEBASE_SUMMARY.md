@@ -23,6 +23,7 @@ Bagian yang digunakan bersama oleh modul English dan German:
 - `src/core/db/`: klien browser dan fungsi untuk membaca serta menyimpan progres Supabase, termasuk loader leaderboard berbasis RPC.
 - `src/core/speech/`: perekaman, transkripsi, pengenalan Web Speech API, feedback, dan matching kata fonetik.
 - `src/core/game/`: utilitas game/ujian, seperti penilaian, pencocokan jawaban yang toleran terhadap typo, suara kuis, dan anti-cheat ujian.
+- `src/core/utils/vocab-loader.ts`: `getAllVocabByLevel()` mengambil dan mengurutkan seluruh kosakata English Everyday berdasarkan level CEFR.
 - `src/core/audio/`: pemetaan URL audio CDN dan pemutar voice acting Boss Fight.
 - `src/core/ui/`: layout dan komponen bersama, termasuk dashboard, NdBot, hint, dan modal.
 - `src/core/i18n/`: data/teks yang dipakai lintas bahasa. Ini bukan berarti seluruh UI memakai sistem i18n; antarmuka utama tetap banyak menggunakan Bahasa Indonesia.
@@ -47,6 +48,7 @@ Astro membuat rute dari struktur berkas:
 
 - `src/pages/index.astro`, `src/pages/login-en.astro`, `src/pages/login-de.astro`, dan `src/pages/dashboard.astro`: halaman root dan autentikasi/dashboard tingkat atas.
 - `src/pages/en/` dan `src/pages/de/`: katalog materi, halaman belajar, latihan, ujian, karier, dan dashboard menurut modul.
+- Grammar English tersedia di `/en/grammar/materi` dan `/en/grammar/materi/[slug]`. Katalog menampilkan enam kartu level CEFR A1–C2 tanpa dropdown filter; tiap halaman level adalah one-stop page yang menjejerkan semua topik secara berurutan, lalu seluruh kosakata level, tanpa UI kuis. Halaman level memakai `src/core/utils/vocab-loader.ts`; tabel kosakata menampilkan arti dan contoh kalimat, serta kolom V1, V2, V3, dan V-ing saat kata kerja umum dikenali.
 - `src/pages/api/`: endpoint server. `src/pages/api/chat.ts` adalah endpoint NdBot; `src/pages/api/transcribe.ts` menyediakan transkripsi audio.
 - `src/pages/en/leaderboard.astro` dan `src/pages/de/leaderboard.astro`: halaman leaderboard Top 100.
 - `src/pages/logout.ts`: endpoint untuk mengakhiri sesi.
@@ -142,6 +144,7 @@ Semua text box kuis/ujian mendukung Enter-to-submit; Shift+Enter membuat baris b
 - **Mau mengubah desain UI dashboard?** Mulai dari `src/core/ui/DashboardLayout-en.astro` atau `DashboardLayout-de.astro` untuk layout modul; halaman data dashboard ada di `src/pages/en/dashboard/` dan `src/pages/dashboard-de/`. Jika yang dimaksud dashboard root, lihat `src/pages/dashboard.astro`.
 - **Mau mengubah navigasi/header/footer yang dipakai lintas halaman?** Lihat `src/core/ui/Layout.astro`.
 - **Mau menambah atau mengubah materi kosakata?** Edit Markdown di `src/modules/english/content/` atau `src/modules/german/content/`, lalu cocokkan formatnya dengan koleksi dalam `src/content.config.ts`.
+- **Mau mengubah halaman Grammar English?** Katalog enam level ada di `src/pages/en/grammar/materi.astro`; konten topik dan tabel kosakata one-stop per level ada di `src/pages/en/grammar/materi/[slug].astro`. Pengambilan kosakata lintas materi dilakukan oleh `src/core/utils/vocab-loader.ts`.
 - **Mau menambah soal kuis materi?** Tambahkan entri vocab beserta field latihan yang diperlukan di berkas Markdown materi yang sesuai; latihan dirender oleh `Quiz-en.jsx` atau `Quiz-de.jsx`.
 - **Mau mengubah perilaku state atau penilaian latihan?** Lihat `src/modules/english/components/Quiz-en.jsx` atau `src/modules/german/components/Quiz-de.jsx`; pencocokan fuzzy bersama berada di `src/core/game/fuzzy-match.js`.
 - **Mau mengubah soal IELTS/TOEFL atau Goethe?** English: materi di `src/modules/english/content/exam/` dan komponen `EnglishExam-en.jsx` / `IELTSExam-en.jsx`; German: data dan rute Goethe di area `src/pages/de/ujian/goethe/` dan `GoetheExam-de.jsx`.

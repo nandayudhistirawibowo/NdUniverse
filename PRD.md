@@ -56,6 +56,13 @@ Pilihan pilar dikirim sebagai query `type` dan batch kosakata dikirim sebagai qu
 - Semua input jawaban teks mendukung Enter untuk memeriksa/mengirim atau melanjutkan jawaban menggunakan aturan validasi yang sama dengan tombol; pada textarea, Shift+Enter membuat baris baru.
 - Dropdown filter level katalog EN/DE bekerja tanpa reload: `Semua Level` menampilkan semua kartu; A1–C2 dicocokkan case-insensitive.
 
+### Grammar English
+
+- Katalog `/en/grammar/materi` dikelompokkan hanya berdasarkan level CEFR A1–C2 dan menampilkan enam kartu level besar, tanpa dropdown filter maupun pengelompokan level berbasis topik.
+- Rute `/en/grammar/materi/[slug]` menampilkan semua topik Grammar untuk level terpilih secara berurutan dalam satu one-stop page yang panjang. Halaman ini adalah halaman baca, tanpa UI kuis.
+- Di bagian bawah halaman, `src/core/utils/vocab-loader.ts` mengambil seluruh kosakata dari semua materi English Everyday pada folder level tersebut. Jumlah dihitung dari konten yang ada (contohnya sekitar 540 kata untuk A1), bukan nilai statis.
+- Tabel kosakata menyajikan kata, arti, dan contoh kalimat. Kata kerja umum yang dikenali juga menampilkan V1 (base), V2 (past), V3 (past participle), dan V-ing.
+
 ### Sistem Nyawa, XP, dan Anti-Farming
 
 - Kuis dimulai dengan tiga nyawa.

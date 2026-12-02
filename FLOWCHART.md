@@ -186,7 +186,20 @@ Nilai dashboard/katalog memakai kolom `user_progress.xp` yang di-cap 800, lalu m
 ## Input Kuis/Ujian dan Filter Katalog
 
 - Enter pada text box jawaban menjalankan aksi periksa/kirim/lanjut dengan validasi yang sama seperti tombol; Enter pada textarea mencegah baris baru, sedangkan Shift+Enter tetap membuat baris baru.
-- Dropdown level katalog memfilter kartu langsung tanpa reload. `Semua Level` menampilkan semua kartu; nilai A1–C2 dicocokkan case-insensitive setelah normalisasi.
+- Dropdown katalog materi Everyday English dan Alltagsdeutsch memfilter kartu langsung tanpa reload. `Semua Level` menampilkan semua kartu; nilai A1–C2 dicocokkan case-insensitive setelah normalisasi. Katalog Grammar English memiliki enam kartu level dan tidak memakai dropdown.
+
+## Katalog dan Halaman Grammar English
+
+```mermaid
+flowchart TD
+    A[Pengguna membuka /en/grammar/materi] --> B[Pilih salah satu dari enam kartu CEFR A1-C2]
+    B --> C[Buka /en/grammar/materi/slug]
+    C --> D[Tampilkan seluruh topik Grammar level secara berurutan]
+    D --> E[Di bagian bawah, vocab-loader mengambil semua kosakata level]
+    E --> F[Tampilkan arti, contoh kalimat, dan bentuk kata kerja umum V1/V2/V3/V-ing]
+```
+
+Setiap level adalah one-stop page yang panjang, bukan kumpulan halaman per topik; halaman level tidak memiliki UI kuis. `src/core/utils/vocab-loader.ts` memuat kosakata dari seluruh koleksi English Everyday untuk folder level terkait. Jumlahnya dinamis sesuai konten (misalnya sekitar 540 kata untuk A1).
 ## Grading Artikel dan Fuzzy Matching
 
 ```mermaid

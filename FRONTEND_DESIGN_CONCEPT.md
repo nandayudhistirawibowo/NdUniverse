@@ -52,13 +52,19 @@ Sidebar, header, navigasi, label aksi, dan tombol dashboard ditulis dalam Bahasa
 
 Bagian Pencapaian menampilkan materi yang sudah memiliki progress. Setiap baris menyusun judul, progress bar dengan persentase XP (`Math.round((min(800, xp) / 800) * 100)`), serta XP dalam format `xp / 800 XP`; nilai 800 memastikan bar penuh dan 100% saat cap tercapai. Kurikulum standar adalah 4 sesi × 5 kosakata, 50 XP per pilar, dan 200 XP per sesi. Status pilar di halaman materi bersifat biner (100%/0%); layout memakai grid min-width-safe agar tidak meluber di layar ponsel. Data Alltagsdeutsch dan Everyday English telah berisi 20 kata per materi; sebagian Academic English masih 17–19.
 
-Card katalog menampilkan nama, ringkasan, progres, badge CEFR, dan dropdown filter level case-insensitive (Semua Level/A1–C2) yang langsung menyaring kartu tanpa reload:
+Katalog materi Everyday English dan Alltagsdeutsch menampilkan card nama, ringkasan, progres, badge CEFR, serta dropdown filter level case-insensitive (Semua Level/A1–C2) yang langsung menyaring kartu tanpa reload. Ini berbeda dari katalog Grammar English:
 
 | Level | Latar badge | Teks |
 | --- | --- | --- |
 | A1/A2 | Hijau `#10B981` | Gelap `#071019` |
 | B1/B2 | Biru `#3B82F6` | Putih `#FFFFFF` |
 | C1/C2 | Ungu `#7C3AED` | Putih `#FFFFFF` |
+
+### Katalog dan Halaman Grammar English
+
+`/en/grammar/materi` menampilkan enam kartu besar untuk level CEFR A1, A2, B1, B2, C1, dan C2; katalog ini tidak memakai dropdown filter dan tidak mengelompokkan level berdasarkan topik. Setiap kartu membuka `/en/grammar/materi/[slug]`, sebuah one-stop page yang menyusun seluruh topik untuk level tersebut secara berurutan dalam satu halaman panjang, tanpa UI kuis.
+
+Bagian paling bawah halaman level memuat seluruh kosakata dari materi English Everyday level yang sama. `src/core/utils/vocab-loader.ts` mengambil kata, arti, dan contoh kalimat. Saat kata kerja umum dikenali, tabel menambahkan bentuk V1 (base), V2 (past), V3 (past participle), dan V-ing; jumlah kosakata berasal dari data koleksi dan dapat berubah (contohnya sekitar 540 kata untuk A1).
 
 ## Katalog dan Detail Materi
 

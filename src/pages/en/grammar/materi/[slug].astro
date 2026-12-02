@@ -436,6 +436,20 @@ const vocabRows = vocab.map((item) => ({
   verbForms: irregularVerbForms.get(item.word.trim().toLowerCase()),
 }));
 const hasVerbForms = vocabRows.some(({ verbForms }) => verbForms !== undefined);
+const toPresentParticiple = (base: string) => {
+  const word = base.toLowerCase();
+  if (word === 'be') return 'being';
+  if (word === 'run') return 'running';
+  if (word.endsWith('ie')) return `${word.slice(0, -2)}ying`;
+  if (word.endsWith('e') && !word.endsWith('ee') && !word.endsWith('ye')) {
+    return `${word.slice(0, -1)}ing`;
+  }
+  return `${word}ing`;
+};
+const vocabularyWithVerbForms = vocabRows.map((item) => ({
+  ...item,
+  presentParticiple: item.verbForms ? toPresentParticiple(item.verbForms[0]) : undefined,
+}));
 const levelTitle = `Grammar Level ${level}`;
 const levelDescription = `Kumpulan materi tata bahasa Inggris level ${level} dengan aturan, tabel bentuk, dan contoh kalimat.`;
 ---
@@ -517,13 +531,14 @@ const levelDescription = `Kumpulan materi tata bahasa Inggris level ${level} den
                     <th scope="col">V1</th>
                     <th scope="col">V2</th>
                     <th scope="col">V3</th>
+                    <th scope="col">V-ing</th>
                   </>
                 )}
                 <th scope="col">Contoh Kalimat</th>
               </tr>
             </thead>
             <tbody>
-              {vocabRows.map(({ word, translation, context, verbForms }) => (
+              {vocabularyWithVerbForms.map(({ word, translation, context, verbForms, presentParticiple }) => (
                 <tr>
                   <td lang="en">{word}</td>
                   <td>{translation}</td>
@@ -532,6 +547,7 @@ const levelDescription = `Kumpulan materi tata bahasa Inggris level ${level} den
                       <td lang="en">{verbForms?.[0]}</td>
                       <td lang="en">{verbForms?.[1]}</td>
                       <td lang="en">{verbForms?.[2]}</td>
+                      <td lang="en">{presentParticiple}</td>
                     </>
                   )}
                   <td lang="en">{context}</td>

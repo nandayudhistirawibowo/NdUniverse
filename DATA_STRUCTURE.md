@@ -113,6 +113,7 @@ Kode platform bersama yang dapat digunakan lintas bahasa.
 - **`db/`** — akses dan sinkronisasi progress pengguna. `progress-client.js` menangani progress modul Jerman/default, sedangkan `progress-client-en.js` menangani progress English.
 - **`db/leaderboard.ts`** — mengambil dan memvalidasi data Top 100 dari RPC Supabase `get_leaderboard`.
 - **`speech/`** — rekaman dan transkripsi Groq/Speechmatics dengan fallback Web Speech API, feedback, dan matching kata yang toleran terhadap aksen.
+- **`utils/vocab-loader.ts`** — `getAllVocabByLevel()` memuat kosakata dari seluruh materi English Everyday yang cocok dengan level CEFR, untuk tabel kosakata lengkap pada halaman Grammar.
 - **`audio/`** — pembentukan URL, pemutaran audio CDN, fallback Web Speech API (`en-US`/`de-DE` sesuai bahasa), dan voice acting Boss Fight.
 - **`ui/`** — layout dan komponen antarmuka yang dipakai oleh beberapa route atau bahasa. Layout dashboard terpisah tersedia untuk umum, German, dan English.
 - **`game/`** — helper bersama untuk suara kuis, fuzzy matching dan deteksi prompt grammar (`isArticleQuestion`), grading ujian, dan anti-cheat fullscreen.
@@ -141,6 +142,7 @@ Route Astro berbasis nama file dan struktur folder. Komponen halaman biasanya me
 
 - **`de/`** — route publik dan fitur modul German, misalnya landing `/de`, materi, ujian, Career, grammar, pengucapan, dan leaderboard `/de/leaderboard`.
 - **`en/`** — route modul English, termasuk dashboard, materi, Everyday English, Academic English, Career, Grammar, Pronunciation, Exam Prep di `/en/exam/[type]/[level]`, dan leaderboard `/en/leaderboard`.
+- Grammar English memakai katalog `/en/grammar/materi` berbasis enam level CEFR (A1–C2) tanpa filter dropdown. Rute `/en/grammar/materi/[slug]` menyajikan one-stop page: semua topik level berurutan diikuti seluruh kosakata dari `src/core/utils/vocab-loader.ts`; halaman ini tidak memiliki UI kuis.
 - **`login-de.astro` dan `login-en.astro`** — halaman login untuk pilihan bahasa masing-masing.
 - **`dashboard-de/`** — route dashboard German aktif dengan halaman utama, profil, dan bookmark, pada URL `/dashboard-de`. Katalog, detail materi, dan latihan German berada di bawah `/de/...`. Dashboard English berada di `pages/en/dashboard/` pada URL `/en/dashboard`.
 - Root `pages/` berisi landing, login, dan dashboard umum. Halaman bantuan dan pengucapan berada di bawah route modul (`/de/...` atau `/en/...`), bukan sebagai halaman root.
@@ -165,6 +167,7 @@ RPC leaderboard didefinisikan di `supabase/leaderboard.sql`; file tersebut harus
 - XP runtime di-cap oleh `src/core/db/progress-xp.js`; migration `supabase/cap_user_progress_xp.sql` membersihkan nilai lama di atas 800. Schema `user_progress.xp` hanya memeriksa nilai non-negatif, bukan upper bound 800.
 - STT memakai `noiseSuppression`, `echoCancellation`, `autoGainControl`, band-pass high-pass 80 Hz/low-pass 8 kHz, pre-roll 1.500 ms sebelum VAD aktif, dan hangover dinamis 800 ms (kata tunggal) atau 2.000 ms (kalimat), lalu mencoba Groq Whisper dan Speechmatics sebelum fallback Web Speech.
 - Kuis/ujian teks mendukung Enter-to-submit dan Shift+Enter untuk baris baru di textarea. Filter katalog EN/DE membandingkan level secara case-insensitive; handler berada di halaman Everyday English dan Alltagsdeutsch.
+- Grammar English memiliki enam kartu level, halaman one-stop tanpa UI kuis, dan tabel kosakata dinamis dengan arti, contoh kalimat, serta bentuk V1/V2/V3/V-ing untuk kata kerja umum yang dikenali.
 - NdBot memiliki prompt guardrails yang melarang pembahasan/kebocoran kode dan arsitektur serta mengarahkan keluhan teknis ke WhatsApp Admin.
 - RPC leaderboard mengecualikan total XP 0 dan profil dengan nama/NIM yang mengandung `admin`; UI berlangganan Supabase Realtime `postgres_changes` untuk `user_progress` dan `profiles`.
 

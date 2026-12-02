@@ -51,6 +51,8 @@ Modul English tersedia, dengan fokus produk pada:
 
 Route Everyday English, Academic English, Career Prep, dan Exam Prep IELTS/TOEFL tersedia. Produksi audio English memakai Edge TTS dengan voice `en-US` atau `en-GB`; aset yang dikonfigurasi sebagai CDN disajikan melalui jsDelivr.
 
+Grammar English juga tersedia pada `/en/grammar/materi`: katalog enam kartu CEFR A1–C2 tanpa dropdown filter. Setiap halaman `/en/grammar/materi/[slug]` menyajikan semua topik satu level secara berurutan lalu seluruh kosakata level (diambil oleh `src/core/utils/vocab-loader.ts`) dalam satu halaman panjang tanpa UI kuis. Tabel kosakata menampilkan arti, contoh kalimat, dan bentuk V1/V2/V3/V-ing untuk kata kerja umum yang dikenali.
+
 ## Struktur Navigasi
 
 ```text

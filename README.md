@@ -10,6 +10,7 @@ Lingkup fitur V4 yang didokumentasikan mencakup modul German dan English, latiha
 
 - **German (`/de`)**: Alltagsdeutsch A1-C2, Fachdeutsch, Goethe, Career, dan Boss Fight.
 - **English (`/en`)**: Everyday dan Academic English, IELTS/TOEFL, serta Career.
+- **Grammar English**: katalog `/en/grammar/materi` berisi enam kartu CEFR A1–C2 tanpa dropdown filter. Setiap `/en/grammar/materi/[slug]` adalah one-stop page yang menampilkan semua topik level secara berurutan, kemudian seluruh kosakata level yang dimuat oleh `src/core/utils/vocab-loader.ts`; halaman ini tidak menyediakan UI kuis. Tabel kosakata menampilkan arti dan contoh kalimat, serta V1 (base), V2 (past), V3 (past participle), dan V-ing untuk kata kerja umum yang dikenali.
 - **Latihan empat pilar**: pilih sesi dan Reading, Listening, Writing, atau Speaking secara bebas. Progres tiap pasangan sesi-pilar disimpan, misalnya `s1-reading`, digabung (union) saat disinkronkan agar progres pilar lain tidak tertimpa. Status pilar di UI biner: 100% jika pilar tuntas, 0% jika belum.
 - **Kurikulum dan XP materi**: standar sesi adalah 4 sesi × 5 kosakata (20 kosakata); 50 XP per pilar × 4 pilar × 4 sesi menghasilkan batas 800 XP per materi. Kuis tidak memberi XP jika seluruh empat pilar pada sesi itu sudah tuntas, dan XP ditampilkan dengan cap 800. Data Alltagsdeutsch dan Everyday English saat ini berisi 20 kosakata per materi; beberapa materi Academic English masih berisi 17–19 kosakata dan karenanya perlu dilengkapi untuk mencapai 800 XP.
 - **NdBot v2 (RAG)**: Supabase `pgvector` mengambil materi relevan; Cloudflare Workers AI membuat embedding dan Groq membantu penulisan ulang query serta jawaban. Prompt melarang NdBot membahas atau membocorkan istilah teknis, kode, dan arsitektur; keluhan teknis diarahkan ke WhatsApp Admin.
@@ -24,6 +25,12 @@ Lingkup fitur V4 yang didokumentasikan mencakup modul German dan English, latiha
 - **Bendera modul**: landing memakai SVG `public/flags/gb.svg` dan `public/flags/de.svg`, menjaga tampilan konsisten lintas perangkat tanpa dependency emoji flag.
 - **Audio dua aksen**: Microsoft Edge TTS menghasilkan audio `en-US`, `en-GB`, dan German. Nama TTS umum memakai SHA-256 teks ternormalisasi, sedangkan voice line Boss Fight memakai MD5. MP3 dipublikasikan di repository `nandayudhistirawibowo/nduniverse-audio` melalui jsDelivr; Web Speech API menjadi fallback ketika MP3 gagal dimuat atau 404.
 - **Progress dan autentikasi**: Supabase Auth/PostgreSQL/Storage dengan pemisahan progress German dan English.
+
+### Grammar English
+
+Katalog `/en/grammar/materi` diorganisasi murni berdasarkan level CEFR A1–C2 dan menampilkan enam kartu level besar, tanpa dropdown filter maupun kategori topik seperti “A1 = Verb Forms, A2 = Nouns”. Membuka `/en/grammar/materi/[slug]` (misalnya `/a1`) menampilkan seluruh topik Grammar untuk level itu dalam urutan yang ditentukan pada halaman, sebagai satu halaman panjang; tidak ada UI kuis pada halaman level.
+
+Di bagian paling bawah, `src/core/utils/vocab-loader.ts` (`getAllVocabByLevel()`) mengumpulkan kosakata dari semua materi English Everyday pada folder level yang sesuai. Jumlahnya mengikuti koleksi konten (misalnya sekitar 540 kata untuk A1) dan ditampilkan dari hasil hitung aktual. Tabel memperlihatkan kata, arti, contoh kalimat, dan secara kondisional bentuk kata kerja umum yang dikenali: V1 (base), V2 (past), V3 (past participle), serta V-ing.
 
 ## Tech Stack
 
